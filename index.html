@@ -189,7 +189,10 @@
     <nav class="eras" aria-label="Jump to an era">
       <button type="button" data-era="1996">1996</button><button type="button" data-era="2007">2007</button><button type="button" data-era="2019">2019</button><button type="button" data-era="2026" class="on">2026</button>
     </nav>
-    <button type="button" class="rewind" id="rewind">Rewind to 1996</button>
+    <div class="nav26-actions">
+      <button type="button" class="btn-src" id="viewSource">View source</button>
+      <button type="button" class="rewind" id="rewind">Rewind to 1996</button>
+    </div>
   </header>
   <h2 class="title26" aria-label="Still under construction.">
     <span class="line">Still</span><span class="line">under</span><span class="line">construction.</span>
@@ -199,7 +202,24 @@
   <div class="relic r-w95 w95" aria-hidden="true">Upgrade this page</div>
   <img class="relic r-gif" src="/gif/earth.gif" alt="" aria-hidden="true">
   <div class="tag tag-mesh" aria-hidden="true"><code><del>&lt;img class="hero-img"&gt;</del><br>new THREE.Mesh(sphere, earth)</code><i></i><b></b></div>
+  <div class="tag tag-vt" aria-hidden="true"><code>@view-transition { navigation: auto; }</code><i></i><b></b></div>
 </section>
+
+<!-- Drawer "View source" -->
+<aside class="source-drawer" id="sourceDrawer" aria-hidden="true">
+  <div class="drawer-header">
+    <div class="drawer-tabs">
+      <button type="button" class="src-tab on" data-src="1996">1996</button>
+      <button type="button" class="src-tab" data-src="2007">2007</button>
+      <button type="button" class="src-tab" data-src="2019">2019</button>
+      <button type="button" class="src-tab" data-src="2026">2026</button>
+    </div>
+    <button type="button" class="drawer-close" id="closeDrawer" aria-label="Close source view">×</button>
+  </div>
+  <div class="drawer-body">
+    <pre class="src-pre" id="srcCode"><code></code></pre>
+  </div>
+</aside>
 
 <!-- cinta de obra que cruza durante la primera reconstrucción -->
 <div class="tape" aria-hidden="true"><span>UPGRADING TO WEB 2.0</span></div>

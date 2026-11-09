@@ -51,8 +51,10 @@ function startCalm() {
   $('#rewind').addEventListener('click', () => window.scrollTo(0, 0));
   $$('.eras button').forEach((b) => b.addEventListener('click', () => {
     const id = { 1996: 's96', 2007: 's07', 2019: 's19', 2026: 's26' }[b.dataset.era];
-    document.getElementById(id).scrollIntoView();
+    document.getElementById(id).scrollIntoView({ behavior: 'auto' });
   }));
+  $$('.title26 .ch').forEach((c) => c.classList.remove('scaffold', 'outline'));
+  setupSourceDrawer();
 }
 
 function startStory() {
@@ -190,6 +192,8 @@ function startStory() {
     } }, 72)
     .fromTo('.r-w95', { y: 60 }, { y: -80, ease: 'none', duration: 40 }, 60)
     .fromTo('.r-gif', { y: 30 }, { y: -50, ease: 'none', duration: 40 }, 60)
+    .to('.tag-vt', { autoAlpha: 1, duration: 1.5 }, 92)
+    .to('.tag-vt', { autoAlpha: 0, duration: 1.5 }, 98.5)
     .to({}, { duration: 6 }, 94);
 
   const st = ScrollTrigger.create({
@@ -209,5 +213,121 @@ function startStory() {
   const go = (f) => lenis.scrollTo(st.start + (st.end - st.start) * f, { duration: 2.2 });
   $$('.eras button').forEach((b) => b.addEventListener('click', () => go(stops[b.dataset.era])));
   $('#rewind').addEventListener('click', () => go(0));
+  setupSourceDrawer();
   window.addEventListener('resize', () => ScrollTrigger.refresh());
+}
+
+// ── Source Drawer con código auténtico de cada época ──
+const ERA_CODE = {
+  1996: `<!-- 1996 · HTML 3.2 · Notepad -->
+<BODY BGCOLOR="#C0C0C0" TEXT="#000000" LINK="#0000EE" VLINK="#551A8B">
+<CENTER>
+  <IMG SRC="earth.gif" WIDTH=100 HEIGHT=100 ALT="Spinning Earth">
+  <H1>Welcome to My Home Page!!!</H1>
+  <IMG SRC="under-construction.gif" WIDTH=120 HEIGHT=108>
+  <BR><FONT SIZE=2><I>This page is under construction. Please come back soon!</I></FONT>
+</CENTER>
+<HR SIZE=3>
+<P><FONT COLOR="#FF0000"><B>NEW!</B></FONT> Cool links! (11/08/96)</P>
+<TABLE BORDER=1 CELLPADDING=4 CELLSPACING=2 WIDTH="100%">
+  <TR>
+    <TD WIDTH="50%" BGCOLOR="#FFFFFF"><B>My Favorite Links</B></TD>
+    <TD WIDTH="50%" BGCOLOR="#FFFFFF"><B>What's New</B></TD>
+  </TR>
+</TABLE>
+<CENTER>
+  <FORM><INPUT TYPE="submit" VALUE="Upgrade this page"></FORM>
+  <P>You are visitor number <TT><FONT COLOR="#00FF00">0004817</FONT></TT></P>
+</CENTER>`,
+
+  2007: `<!-- 2007 · XHTML 1.0 + CSS 2.1 + Ajax -->
+<div class="bar">
+  <div class="logo">UnderConstructr<span class="beta">beta</span></div>
+  <nav class="tabs"><a class="on">Home</a><a>Friends</a><a>Photos</a></nav>
+</div>
+<div class="wrap">
+  <main>
+    <section class="box">
+      <h2>About this page</h2>
+      <div class="hero">
+        <div class="reflect"><img src="earth-photo.jpg"/></div>
+        <h3>It's 2007. The Web just learned to talk back.</h3>
+        <p>Ajax: JavaScript fetches data in the background.</p>
+        <a class="btn">Keep scrolling »</a>
+      </div>
+    </section>
+  </main>
+</div>
+<style>
+  /* CSS 2.1 hacks & early vendor prefixes */
+  .box { -webkit-border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  .btn { background: linear-gradient(#4f9a1c, #3f8a10); }
+</style>`,
+
+  2019: `<!-- 2019 · Responsive Design + CSS Grid + React -->
+<header class="nav">
+  <div class="logo"><i></i>Under Construction</div>
+  <nav class="links"><a>Product</a><a>About</a><a class="cta">Get started</a></nav>
+</header>
+<section class="hero">
+  <h1>It's 2019. One page now fits every screen.</h1>
+  <div class="art"><img src="earth-photo.jpg" class="circle-mask"/></div>
+</section>
+<section class="cards">
+  <article><h3>Flexbox & Grid</h3><p>2017 Baseline</p></article>
+  <article><h3>Components</h3><p>React (2013)</p></article>
+  <article><h3>Flat & dark</h3><p>prefers-color-scheme (2019)</p></article>
+</section>
+<style>
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  @media (max-width: 768px) { .cards { grid-template-columns: 1fr; } }
+</style>`,
+
+  2026: `<!-- 2026 · WebGL (three.js) + View Transitions + Bricolage Grotesque -->
+<canvas id="globe"></canvas>
+<h2 class="title26">
+  <span>STILL</span><span>UNDER</span><span>CONSTRUCTION.</span>
+</h2>
+<script type="module">
+  import * as THREE from 'three';
+  // 3D globe with NASA Blue Marble texture & atmospheric fresnel shader
+  const globe = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 128), material);
+  scene.add(globe);
+
+  // View Transitions API
+  document.startViewTransition(() => rebuildScene());
+</script>
+<style>
+  @view-transition { navigation: auto; }
+  .title26 { font-variation-settings: "opsz" 96, "wdth" 75; }
+</style>`
+};
+
+function setupSourceDrawer() {
+  const drawer = $('#sourceDrawer');
+  const codeEl = $('#srcCode code');
+  const closeBtn = $('#closeDrawer');
+  const viewBtn = $('#viewSource');
+  if (!drawer || !codeEl) return;
+
+  const showEra = (era) => {
+    $$('.src-tab').forEach((t) => t.classList.toggle('on', t.dataset.src === era));
+    codeEl.textContent = ERA_CODE[era] || '';
+  };
+
+  viewBtn?.addEventListener('click', () => {
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    const curEra = $('.eras button.on')?.dataset.era || '2026';
+    showEra(curEra);
+  });
+
+  closeBtn?.addEventListener('click', () => {
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+  });
+
+  $$('.src-tab').forEach((tab) => {
+    tab.addEventListener('click', () => showEra(tab.dataset.src));
+  });
 }
