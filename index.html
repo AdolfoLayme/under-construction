@@ -109,6 +109,37 @@
   <div class="tag tag-radius" aria-hidden="true"><code><del>&lt;TABLE BORDER=1&gt;</del><br>-webkit-border-radius: 10px;</code><i></i><b></b></div>
 </section>
 
+<!-- Transición responsiva (iPhone 2007 → 2010 RWD → 2014 Flat) -->
+<div class="trans-phone" aria-hidden="true">
+  <div class="phone-callout">
+    <span class="badge-yr yr-iph">2007</span>
+    <p class="callout-text"><b>The iPhone</b> puts the desktop Web in your pocket. But pages are tiny 960px brochures.</p>
+  </div>
+  <div class="phone-case">
+    <div class="phone-speaker"></div>
+    <div class="phone-screen">
+      <div class="mini-07">
+        <div class="mini-bar">
+          <div class="mini-logo">UnderConstructr<span class="mini-beta">beta</span></div>
+          <div class="mini-tabs"><span>Home</span><span>Friends</span></div>
+        </div>
+        <div class="mini-wrap">
+          <div class="mini-box mini-hero">
+            <h4>About this page</h4>
+            <p>Ajax fetches data in the background. Pages update without reloading.</p>
+          </div>
+          <div class="mini-box mini-side">
+            <h4>Tag cloud</h4>
+            <p>ajax · blogs · rss · web 2.0</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="phone-home-btn"></div>
+  </div>
+  <div class="tag tag-media"><code><del>width=960px</del><br>@media (max-width: 720px) {<br>&nbsp;&nbsp;.wrap { grid-template-columns: 1fr; }<br>}</code><i></i><b></b></div>
+</div>
+
 <!-- ═════ 2019 ═════ -->
 <section class="scene s19" id="s19" aria-label="2019">
   <header class="nav19">
@@ -125,9 +156,25 @@
     <div class="art19"><span class="blob b1"></span><span class="blob b2"></span><img src="/textures/earth-photo.jpg" alt="The Earth"></div>
   </div>
   <div class="cards19">
-    <article><i></i><h3>Flexbox &amp; Grid</h3><p>Real layout, finally: rows and columns in a few lines of CSS. Grid shipped in every major browser in 2017.</p></article>
-    <article><i></i><h3>Components</h3><p>Pages become apps. React (2013) builds the screen from reusable pieces.</p></article>
-    <article><i></i><h3>Flat &amp; dark</h3><p>Flat colour, big type, soft shadows, and a dark mode that follows your phone (2019).</p></article>
+    <article>
+      <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4bdb" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+      <h3>Flexbox &amp; Grid</h3>
+      <p>Real layout, finally: rows and columns in a few lines of CSS. Grid shipped in every major browser in 2017.</p>
+      <span class="yr">Grid in every major browser · 2017</span>
+    </article>
+    <article>
+      <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4bdb" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg></div>
+      <h3>Components</h3>
+      <p>Pages become apps. React (2013) builds the screen from reusable pieces.</p>
+      <span class="yr">React · 2013</span>
+    </article>
+    <article>
+      <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4bdb" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></div>
+      <h3>Flat &amp; dark</h3>
+      <p>Flat colour, big type, soft shadows, and a dark mode that follows your phone (2019).</p>
+      <span class="yr">prefers-color-scheme · 2019</span>
+    </article>
+  </div>
   </div>
   <div class="tag tag-grid" aria-hidden="true"><b></b><i></i><code>.cards { display: grid; grid-template-columns: repeat(3, 1fr); }</code></div>
 </section>

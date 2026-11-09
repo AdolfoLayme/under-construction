@@ -114,10 +114,60 @@ img { max-width: 100%; }
 .s19 .b2 { width: 26%; height: 26%; background: #FF8FA3; left: -4%; bottom: 6%; }
 .s19 .cards19 { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 40px 6vw 80px; background: var(--soft); }
 .s19 article { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 4px 14px rgba(27,31,59,.06), 0 1px 2px rgba(27,31,59,.06); }
-.s19 article i { display: block; width: 40px; height: 40px; border-radius: 12px; background: #ECEBFD; margin-bottom: 14px; }
+.s19 article .ic { width: 44px; height: 44px; border-radius: 12px; background: #ECEBFD; display: grid; place-items: center; margin-bottom: 14px; }
 .s19 article h3 { font: 600 19px Poppins, sans-serif; margin: 0 0 6px; }
 .s19 article p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+.s19 article .yr { display: inline-block; margin-top: 14px; font: 600 12px Inter, sans-serif; color: var(--brand); background: #ECEBFD; padding: 3px 10px; border-radius: 99px; }
 .s19 .tag-grid { right: 6vw; top: auto; bottom: calc(100% - 100vh + 24px); }
+
+/* ───────── transición responsiva iPhone (2007 → 2010 → 2014) ───────── */
+.trans-phone { position: fixed; inset: 0; pointer-events: none; z-index: 25; display: none; align-items: center; justify-content: center; opacity: 0; }
+.story .trans-phone { display: flex; }
+.phone-case {
+  position: relative; width: 340px; height: 600px;
+  background: #1C1C1E; border: 4px solid #3A3A3C; border-radius: 44px;
+  box-shadow: 0 30px 80px rgba(0,0,0,.45), inset 0 0 0 2px #555;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 22px 12px 14px;
+}
+.phone-speaker { width: 56px; height: 5px; background: #333; border-radius: 3px; margin-bottom: 14px; }
+.phone-screen {
+  position: relative; width: 100%; flex: 1; background: #E8EEF4;
+  border-radius: 12px; overflow: hidden; border: 1px solid #111;
+  display: flex; flex-direction: column;
+}
+.phone-home-btn { width: 38px; height: 38px; border-radius: 50%; border: 2px solid #444; margin-top: 10px; }
+.phone-callout {
+  position: absolute; left: 8vw; top: 24vh; max-width: 320px;
+  background: rgba(255,255,255,.96); padding: 16px 20px; border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.15); font: 14px/1.5 "Open Sans", sans-serif; color: #222;
+  border-left: 4px solid #1A5FB4;
+}
+.phone-callout .badge-yr { display: inline-block; font-weight: 700; font-size: 11px; color: #fff; background: #1A5FB4; padding: 2px 8px; border-radius: 10px; margin-bottom: 6px; }
+.phone-callout p { margin: 0; }
+.tag-media { right: 8vw; top: 38vh; }
+
+/* mini 2007 dentro de la pantalla del teléfono */
+.mini-07 { font: 10px/1.4 "Open Sans", sans-serif; color: #333; height: 100%; display: flex; flex-direction: column; }
+.mini-bar { background: linear-gradient(#5A8FD0 0%, #2D5FA6 100%); padding: 8px 10px; color: #fff; display: flex; justify-content: space-between; align-items: center; }
+.mini-logo { font-weight: 700; font-size: 13px; position: relative; }
+.mini-beta { font-size: 8px; background: #C45500; padding: 1px 4px; border-radius: 4px; margin-left: 4px; }
+.mini-tabs { display: flex; gap: 4px; font-size: 9px; font-weight: 600; opacity: .85; }
+.mini-wrap { padding: 10px; display: grid; grid-template-columns: 1fr 85px; gap: 8px; transition: grid-template-columns .5s; }
+.mini-wrap.reflowed { grid-template-columns: 1fr; }
+.mini-box { background: #fff; border: 1px solid #B7C7DA; border-radius: 6px; padding: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.mini-box h4 { margin: 0 0 4px; font-size: 11px; color: #1F4A86; }
+.mini-box p { margin: 0; font-size: 9px; color: #555; }
+.mini-wrap.flat-mode .mini-bar { background: #2D5FA6; }
+.mini-wrap.flat-mode .mini-box { border-radius: 2px; box-shadow: none; border-color: #ddd; }
+
+@media (max-width: 720px) {
+  .trans-phone { flex-direction: column; }
+  .phone-case { width: 280px; height: 480px; padding: 16px 8px 10px; }
+  .phone-callout { position: relative; left: auto; top: auto; max-width: 90%; margin-bottom: 16px; padding: 10px 14px; font-size: 12px; }
+  .tag-media { position: relative; right: auto; top: auto; margin-top: 12px; }
+  .tag-media i, .tag-media b { display: none; }
+}
 
 /* ───────── 2026 ───────── */
 .s26 { --sun: #FFC21A; --sun-deep: #FF9F0A; --cream: #FFF4D2; --ink: #17130B; --ink-2: #3B3220; background: var(--sun); color: var(--ink); font-family: "Bricolage Grotesque Variable", sans-serif; overflow: hidden; isolation: isolate; }

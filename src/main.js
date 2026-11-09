@@ -102,7 +102,7 @@ function startStory() {
   const setMask = (v) => { s26.style.maskSize = v; s26.style.webkitMaskSize = v; };
   setMask('0% 0%');
 
-  const proxy = { intro: 0, font: 0, mask: 0, build: 0 };
+  const proxy = { intro: 0, font: 0, phone: 0, mask: 0, build: 0 };
   const tl = gsap.timeline({ defaults: { ease: 'power2.out', duration: 4 } });
 
   // 1996: la página vuelve al principio, la cinta entra y el texto se explica a sí mismo
@@ -135,15 +135,44 @@ function startStory() {
     .to('.tape', { xPercent: 120, duration: 4, ease: 'power2.in' }, 26)
     .to('.trans-96-07', { autoAlpha: 0, duration: 2 }, 27)
     .to('.tag-radius', { autoAlpha: 0, duration: 1.5 }, 35)
-  // 2007 → 2019: se va el brillo, entra lo plano
-    .to(s07, { filter: 'saturate(0) blur(6px)', autoAlpha: 0, duration: 7, ease: 'power1.in' }, 39)
-    .to(s19, { autoAlpha: 1, duration: 3 }, 41)
-    .from('.s19 .nav19', { y: -40, autoAlpha: 0, duration: 3 }, 41)
-    .from('.s19 .copy19 > *', { y: 60, autoAlpha: 0, stagger: 1, duration: 4 }, 42)
-    .from('.s19 .art19', { scale: 0.86, autoAlpha: 0, duration: 5 }, 43)
-    .from('.s19 article', { y: 90, autoAlpha: 0, stagger: 1, duration: 4 }, 46)
-    .to('.tag-grid', { autoAlpha: 1, duration: 1.5 }, 49)
-    .to('.tag-grid', { autoAlpha: 0, duration: 1.5 }, 58)
+  // 2007 (estabilizado) → 2010 (iPhone & Responsive Reflow):
+    .to(s07, { scale: 0.88, autoAlpha: 0.12, duration: 4, ease: 'power2.in' }, 34)
+    .to('.trans-phone', { autoAlpha: 1, duration: 2 }, 34.5)
+    .fromTo('.phone-case', { y: 60, scale: 0.82 }, { y: 0, scale: 1, duration: 3, ease: 'back.out(1.4)' }, 34.5)
+    .to('.tag-media', { autoAlpha: 1, duration: 1.5 }, 36)
+    .to(proxy, { phone: 1, duration: 10, ease: 'none', onUpdate: () => {
+      const p = proxy.phone;
+      const wrap = $('.mini-wrap');
+      const badge = $('.yr-iph');
+      const text = $('.callout-text');
+      if (wrap) {
+        wrap.classList.toggle('reflowed', p >= 0.35);
+        wrap.classList.toggle('flat-mode', p >= 0.7);
+      }
+      if (badge && text) {
+        if (p < 0.35) {
+          badge.textContent = '2007';
+          text.innerHTML = '<b>The iPhone</b> puts the desktop Web in your pocket. But pages are tiny 960px brochures.';
+        } else if (p < 0.7) {
+          badge.textContent = '2010';
+          text.innerHTML = '<b>Ethan Marcotte</b> names <i>Responsive Web Design</i>. One layout adapts to any screen.';
+        } else {
+          badge.textContent = '2013–2014';
+          text.innerHTML = '<b>iOS 7 & Material Design</b> kill the gloss. Flat colors, bold type, soft shadows.';
+        }
+      }
+    } }, 35)
+    .to('.tag-media', { autoAlpha: 0, duration: 1.5 }, 44)
+    .to('.trans-phone', { autoAlpha: 0, scale: 1.15, duration: 3, ease: 'power2.in' }, 45)
+  // 2017 → 2019: Entra 2019 con cards y grid
+    .to(s07, { autoAlpha: 0, duration: 1 }, 46)
+    .to(s19, { autoAlpha: 1, duration: 3 }, 46)
+    .from('.s19 .nav19', { y: -40, autoAlpha: 0, duration: 3 }, 46)
+    .from('.s19 .copy19 > *', { y: 60, autoAlpha: 0, stagger: 1, duration: 4 }, 47)
+    .from('.s19 .art19', { scale: 0.86, autoAlpha: 0, duration: 5 }, 48)
+    .from('.s19 article', { y: 90, autoAlpha: 0, stagger: 1, duration: 4 }, 50)
+    .to('.tag-grid', { autoAlpha: 1, duration: 1.5 }, 53)
+    .to('.tag-grid', { autoAlpha: 0, duration: 1.5 }, 60)
   // 2019 → 2026: la mancha amarilla nace en la Tierra y se traga la página
     .call(() => globe().then((g) => g.start()), null, 57)
     .set(s26, { autoAlpha: 1 }, 60)
