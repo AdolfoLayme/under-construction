@@ -100,11 +100,49 @@ function startStory() {
   gsap.set([s07, s19, s26], { autoAlpha: 0 });
   gsap.set('.tape', { xPercent: -120 });
   const MASK = 'url(/mask/blob.svg)';
-  Object.assign(s26.style, { maskImage: MASK, webkitMaskImage: MASK, maskRepeat: 'no-repeat', webkitMaskRepeat: 'no-repeat', maskPosition: small ? '50% 78%' : '72% 50%', webkitMaskPosition: small ? '50% 78%' : '72% 50%' });
-  const setMask = (v) => { s26.style.maskSize = v; s26.style.webkitMaskSize = v; };
-  setMask('0% 0%');
+  Object.assign(s26.style, {
+    maskImage: MASK,
+    webkitMaskImage: MASK,
+    maskRepeat: 'no-repeat',
+    webkitMaskRepeat: 'no-repeat',
+  });
 
   const proxy = { intro: 0, font: 0, phone: 0, mask: 0, build: 0 };
+
+  const updateMask = () => {
+    if (proxy.mask >= 1) {
+      s26.style.maskImage = 'none';
+      s26.style.webkitMaskImage = 'none';
+      return;
+    }
+    s26.style.maskImage = MASK;
+    s26.style.webkitMaskImage = MASK;
+    const art = $('.s19 .art19');
+    let cx = window.innerWidth * (small ? 0.5 : 0.74);
+    let cy = window.innerHeight * (small ? 0.28 : 0.46);
+    if (art) {
+      const r = art.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        cx = r.left + r.width / 2;
+        cy = r.top + r.height / 2;
+      }
+    }
+    const maxDist = Math.hypot(
+      Math.max(cx, window.innerWidth - cx),
+      Math.max(cy, window.innerHeight - cy)
+    );
+    // blob.svg has minimum inner radius ~0.38 of bounding box
+    const maxSize = (maxDist / 0.38) * 2;
+    const size = proxy.mask * maxSize;
+    const posX = cx - size / 2;
+    const posY = cy - size / 2;
+    s26.style.maskSize = `${size}px ${size}px`;
+    s26.style.webkitMaskSize = `${size}px ${size}px`;
+    s26.style.maskPosition = `${posX}px ${posY}px`;
+    s26.style.webkitMaskPosition = `${posX}px ${posY}px`;
+  };
+  updateMask();
+
   const tl = gsap.timeline({ defaults: { ease: 'power2.out', duration: 4 } });
 
   // 1996: la página vuelve al principio, la cinta entra y el texto se explica a sí mismo
@@ -178,7 +216,8 @@ function startStory() {
   // 2019 → 2026: la mancha amarilla nace en la Tierra y se traga la página
     .call(() => globe().then((g) => g.start()), null, 57)
     .set(s26, { autoAlpha: 1 }, 60)
-    .to(proxy, { mask: 1, duration: 12, ease: 'power2.inOut', onUpdate: () => { const v = proxy.mask * 420; setMask(`${v}% ${v}%`); } }, 60)
+    .to(proxy, { mask: 1, duration: 12, ease: 'power2.inOut', onUpdate: updateMask }, 60)
+    .to(s19, { autoAlpha: 0, duration: 3 }, 69)
     .to('.tag-mesh', { autoAlpha: 1, duration: 1.5 }, 66)
     .to('.tag-mesh', { autoAlpha: 0, duration: 1.5 }, 80)
   // 2026: las letras se construyen (andamio → contorno → sólido)
@@ -214,7 +253,7 @@ function startStory() {
   $$('.eras button').forEach((b) => b.addEventListener('click', () => go(stops[b.dataset.era])));
   $('#rewind').addEventListener('click', () => go(0));
   setupSourceDrawer();
-  window.addEventListener('resize', () => ScrollTrigger.refresh());
+  window.addEventListener('resize', () => { ScrollTrigger.refresh(); updateMask(); });
 }
 
 // ── Source Drawer con código auténtico de cada época ──
