@@ -111,9 +111,19 @@ function startStory() {
     .to(proxy, { intro: 1, duration: 6, ease: 'none', onUpdate: () => { intro.textContent = morphText(introFrom, introTo, proxy.intro); } }, 0.5)
   // <FONT> se convierte en CSS letra por letra
     .to(tagFont, { autoAlpha: 1, duration: 1 }, 6)
-    .to(proxy, { font: 1, duration: 7, ease: 'none', onUpdate: () => { morph.textContent = morphText(FONT_FROM, FONT_TO, proxy.font); } }, 7)
+    .to(proxy, { font: 1, duration: 7, ease: 'none', onUpdate: () => {
+      morph.textContent = morphText(FONT_FROM, FONT_TO, proxy.font);
+      if (proxy.font >= 0.92) {
+        $('.new-target')?.classList.add('new');
+      } else {
+        $('.new-target')?.classList.remove('new');
+      }
+    } }, 7)
   // 1996 → 2007: el viejo se cae, el nuevo se arma
     .to(tagFont, { autoAlpha: 0, duration: 1 }, 15)
+    .to('.trans-96-07', { autoAlpha: 1, duration: 2 }, 15)
+    .fromTo('.scaffold', { scale: 0.9, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 3, stagger: 0.4 }, 15.5)
+    .fromTo('.fly-cell', { y: -40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 3, stagger: 0.4 }, 15.8)
     .to(h96.chars, { y: () => 140 + Math.random() * 80, rotation: () => gsap.utils.random(-40, 40), autoAlpha: 0, stagger: 0.12, duration: 4, ease: 'power2.in' }, 15)
     .to('.t96 td', { y: 260, rotation: (i) => (i ? 9 : -7), autoAlpha: 0, duration: 5, ease: 'power2.in', stagger: 0.8 }, 16)
     .to(s07, { autoAlpha: 1, duration: 3 }, 17)
@@ -123,6 +133,7 @@ function startStory() {
     .from('.s07 .beta', { scale: 3.2, rotation: -20, autoAlpha: 0, duration: 2, ease: 'back.out(3)' }, 25)
     .to('.tag-radius', { autoAlpha: 1, duration: 1.5 }, 23)
     .to('.tape', { xPercent: 120, duration: 4, ease: 'power2.in' }, 26)
+    .to('.trans-96-07', { autoAlpha: 0, duration: 2 }, 27)
     .to('.tag-radius', { autoAlpha: 0, duration: 1.5 }, 35)
   // 2007 → 2019: se va el brillo, entra lo plano
     .to(s07, { filter: 'saturate(0) blur(6px)', autoAlpha: 0, duration: 7, ease: 'power1.in' }, 39)
