@@ -57,6 +57,29 @@ img { max-width: 100%; }
 .fc-2 { left: calc(50% + 80px); top: 600px; transform: rotate(3deg); }
 .s07 .foot07 { text-align: center; color: #4a586b; font-size: 11px; padding: 12px 20px 20px; }
 
+/* ───────── transición 2007 → 2019 ───────── */
+.trans-07-19 { position: fixed; inset: 0; pointer-events: none; z-index: 18; opacity: 0; display: none; }
+.story .trans-07-19 { display: block; }
+.sc-nav19 { left: 6vw; right: 6vw; top: 12px; height: 52px; border-radius: 8px; }
+.hero19-scaffold { position: absolute; left: 0; right: 0; top: 72px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 6vw; align-items: center; padding: 6vh 6vw 0; }
+.copy19-scaffold { display: flex; flex-direction: column; gap: 20px; }
+.sc-title19 { position: relative; width: 100%; height: clamp(70px, 8vw, 130px); border-radius: 12px; }
+.sc-p19 { position: relative; width: 95%; max-width: 34em; height: 76px; border-radius: 8px; }
+.sc-btn19 { position: relative; width: 170px; height: 48px; border-radius: 10px; }
+.sc-art19 { position: relative; aspect-ratio: 1; max-height: 56vh; border-radius: 24px; justify-self: end; width: 100%; }
+.cards19-scaffold { position: absolute; left: 0; right: 0; bottom: 30px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 0 6vw; }
+.sc-card1, .sc-card2, .sc-card3 { position: relative; height: 160px; border-radius: 16px; }
+
+/* ───────── transición 2019 → 2026 ───────── */
+.trans-19-26 { position: fixed; inset: 0; pointer-events: none; z-index: 22; opacity: 0; display: none; }
+.story .trans-19-26 { display: block; }
+.sc-nav26 { left: 40px; right: 40px; top: 24px; height: 48px; border-radius: 999px; }
+.sc-title26 { left: 40px; top: 15vh; width: clamp(280px, 42vw, 620px); height: clamp(140px, 22vw, 300px); border-radius: 16px; }
+.sc-globe26 { right: -6vw; top: 6vh; width: 66vw; height: 92vh; border-radius: 50%; }
+.sc-lede26 { left: 40px; bottom: 44px; width: min(390px, 80vw); height: 80px; border-radius: 8px; }
+.sc-relic1 { left: 44vw; top: 17vh; width: 145px; height: 32px; border-radius: 0; }
+.sc-relic2 { left: 34vw; top: 74vh; width: 48px; height: 48px; border-radius: 4px; }
+
 /* ───────── 2007 ───────── */
 .s07 { font: 13px/1.5 "Open Sans", "Lucida Grande", Verdana, sans-serif; color: #333; background: #E8EEF4 linear-gradient(#CFDBE8, #E8EEF4 320px) no-repeat; }
 .s07 .bar { background: linear-gradient(#5A8FD0 0%, #3B6FB6 50%, #2D5FA6 51%, #3D74BD 100%); border-bottom: 1px solid #1F4A86; box-shadow: inset 0 1px 0 rgba(255,255,255,.4); }
@@ -246,7 +269,7 @@ img { max-width: 100%; }
 .story .s96 { z-index: 1; } .story .s07 { z-index: 2; } .story .s19 { z-index: 3; } .story .s26 { z-index: 4; }
 .story .tape { display: flex; }
 .track { display: none; }
-.story .track { display: block; height: 1200vh; }
+.story .track { display: block; height: 1600vh; }
 
 /* ───────── movimiento reducido: las épocas se apilan como secciones normales ───────── */
 .calm .scene { display: block; position: relative; min-height: 100vh; }
@@ -275,6 +298,19 @@ img { max-width: 100%; }
   .s19 .copy19 p { font-size: 16px; }
   .s19 .cards19 { grid-template-columns: 1fr; padding: 24px; }
   .s19 .tag-grid { left: 12px; right: 12px; bottom: 16px; }
+  .trans-07-19 .sc-nav19 { left: 14px; right: 14px; top: 10px; height: 46px; }
+  .trans-07-19 .hero19-scaffold { grid-template-columns: 1fr; padding: 16px 24px; gap: 18px; top: 60px; }
+  .trans-07-19 .sc-art19 { order: -1; max-height: 32vh; aspect-ratio: auto; height: 32vh; width: 100%; }
+  .trans-07-19 .sc-title19 { height: 60px; }
+  .trans-07-19 .sc-p19 { height: 70px; width: 100%; }
+  .trans-07-19 .sc-btn19 { width: 140px; height: 44px; }
+  .trans-07-19 .cards19-scaffold { grid-template-columns: 1fr; padding: 16px 24px; bottom: 10px; display: none; }
+  .trans-19-26 .sc-nav26 { left: 14px; right: 14px; top: 12px; height: 42px; }
+  .trans-19-26 .sc-title26 { left: 16px; top: 112px; width: calc(100% - 32px); height: 130px; }
+  .trans-19-26 .sc-globe26 { right: -25vw; top: auto; bottom: 0; width: 135vw; height: 48vh; }
+  .trans-19-26 .sc-lede26 { left: 16px; top: 280px; bottom: auto; width: calc(100% - 32px); height: 85px; }
+  .trans-19-26 .sc-relic1 { display: none; }
+  .trans-19-26 .sc-relic2 { left: auto; right: 18px; top: 114px; width: 36px; height: 36px; }
   .s26 .nav26 { inset: 14px 14px auto; flex-wrap: wrap; gap: 8px; }
   .s26 .mark { font-size: 14px; }
   .s26 .nav26-actions { display: flex; gap: 6px; }
