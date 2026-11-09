@@ -96,9 +96,35 @@ function startStory() {
   const chars26 = title.chars;
   chars26.forEach((c) => c.classList.add('scaffold'));
 
+  const h2_19 = $('.s19 h2');
+  const p19 = $('.s19 .copy19 p');
+  const p19_original_html = p19 ? p19.innerHTML : '';
+  const H07_TEXT = "It's 2007. The Web just learned to talk back.";
+  const H19_TEXT = "It's 2019. One page now fits every screen.";
+  const H26_TEXT = "Still under construction.";
+  const P07_TEXT = "Pages stop being brochures. JavaScript fetches data in the background.";
+  const P19_TEXT = "More people browse on phones than on computers. Instead of a separate mobile site, one layout stretches and stacks to fit.";
+
+  const tagGrid = $('.tag-grid');
+  const morphGrid = $('.morph', tagGrid);
+  const tagMesh = $('.tag-mesh');
+  const morphMesh = $('.morph', tagMesh);
+  const GRID_FROM = '.col { float: left; width: 33%; }';
+  const GRID_TO = '.cards { display: grid; grid-template-columns: repeat(3, 1fr); }';
+  const MESH_FROM = '<img class="hero-img">';
+  const MESH_TO = 'new THREE.Mesh(sphere, earth)';
+  if (morphGrid) morphGrid.textContent = GRID_FROM;
+  if (morphMesh) morphMesh.textContent = MESH_FROM;
+
   const s07 = $('#s07'), s19 = $('#s19'), s26 = $('#s26');
   gsap.set([s07, s19, s26], { autoAlpha: 0 });
   gsap.set('.tape', { xPercent: -120 });
+  gsap.set(['.s19 .nav19', '.s19 h2', '.s19 .copy19 p', '.s19 .btn19', '.s19 .art19', '.s19 .b1', '.s19 .b2', '.s19 .art19 img', '.s19 article', '.s19 .foot19'], { autoAlpha: 0 });
+  gsap.set(['.s26 .eras', '.s26 .btn-src', '.s26 .rewind', '.s26 .r-w95', '.s26 .r-gif', '.s26 .lede26', '.s26 .cue26'], { autoAlpha: 0 });
+  gsap.set(['.trans-07-19', '.trans-19-26'], { autoAlpha: 0 });
+  gsap.set('.trans-07-19 .scaffold', { autoAlpha: 0 });
+  gsap.set('.trans-19-26 .scaffold', { autoAlpha: 0 });
+
   const MASK = 'url(/mask/blob.svg)';
   Object.assign(s26.style, {
     maskImage: MASK,
@@ -107,7 +133,12 @@ function startStory() {
     webkitMaskRepeat: 'no-repeat',
   });
 
-  const proxy = { intro: 0, font: 0, phone: 0, mask: 0, build: 0 };
+  const proxy = {
+    intro: 0, font: 0, phone: 0,
+    h19: 0, p19: 0, grid: 0,
+    h26: 0, mesh: 0,
+    mask: 0, build: 0
+  };
 
   const updateMask = () => {
     if (proxy.mask >= 1) {
@@ -204,51 +235,152 @@ function startStory() {
     } }, 35)
     .to('.tag-media', { autoAlpha: 0, duration: 1.5 }, 44)
     .to('.trans-phone', { autoAlpha: 0, scale: 1.15, duration: 3, ease: 'power2.in' }, 45)
-  // 2017 → 2019: Entra 2019 con cards y grid
-    .to(s07, { autoAlpha: 0, duration: 1 }, 46)
-    .to(s19, { autoAlpha: 1, duration: 3 }, 46)
-    .from('.s19 .nav19', { y: -40, autoAlpha: 0, duration: 3 }, 46)
-    .from('.s19 .copy19 > *', { y: 60, autoAlpha: 0, stagger: 1, duration: 4 }, 47)
-    .from('.s19 .art19', { scale: 0.86, autoAlpha: 0, duration: 5 }, 48)
-    .from('.s19 article', { y: 90, autoAlpha: 0, stagger: 1, duration: 4 }, 50)
-    .to('.tag-grid', { autoAlpha: 1, duration: 1.5 }, 53)
-    .to('.tag-grid', { autoAlpha: 0, duration: 1.5 }, 60)
-  // 2019 → 2026: la mancha amarilla nace en la Tierra y se traga la página
-    .call(() => globe().then((g) => g.start()), null, 57)
-    .set(s26, { autoAlpha: 1 }, 60)
-    .to(proxy, { mask: 1, duration: 12, ease: 'power2.inOut', onUpdate: updateMask }, 60)
-    .to(s19, { autoAlpha: 0, duration: 3 }, 69)
-    .to('.tag-mesh', { autoAlpha: 1, duration: 1.5 }, 66)
-    .to('.tag-mesh', { autoAlpha: 0, duration: 1.5 }, 80)
-  // 2026: las letras se construyen (andamio → contorno → sólido)
-    .to(proxy, { build: 1, duration: 18, ease: 'none', onUpdate: () => {
+
+  // ── 2007 → 2019: Desarme de 2007 y construcción pieza por pieza de 2019 ──
+    .to(s07, { scale: 1, autoAlpha: 1, duration: 2 }, 48)
+    // 1. Desarme de 2007 pieza por pieza
+    .to('.s07 .beta', { scale: 0, rotation: 45, autoAlpha: 0, duration: 2, ease: 'back.in(2)' }, 50)
+    .to('.s07 .tabs a', { y: -30, autoAlpha: 0, stagger: 0.15, duration: 2, ease: 'power2.in' }, 50.5)
+    .to('.s07 .logo', { x: -40, autoAlpha: 0, duration: 2 }, 51)
+    .to('.s07 .box-feed', { y: 120, rotation: 4, autoAlpha: 0, duration: 3, ease: 'power2.in' }, 51)
+    .to('.s07 .bar', { yPercent: -120, duration: 3, ease: 'power2.in' }, 51.5)
+    .to('.s07 aside .box', { y: 100, rotation: -4, autoAlpha: 0, stagger: 0.4, duration: 3, ease: 'power2.in' }, 52.5)
+    .to('.s07 .box-about', { y: 140, autoAlpha: 0, duration: 3, ease: 'power2.in' }, 53)
+    .to('.s07 .foot07', { autoAlpha: 0, duration: 2 }, 54)
+    .to(s07, { autoAlpha: 0, duration: 1 }, 56)
+
+    // 2. Andamios de 2019
+    .to('.trans-07-19', { autoAlpha: 1, duration: 1.5 }, 55)
+    .fromTo('.trans-07-19 .scaffold', { scale: 0.92, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 2.5, stagger: 0.2 }, 55.5)
+
+    // 3. Piezas de 2019 una por una dentro de sus andamios
+    .set(s19, { autoAlpha: 1 }, 57)
+    // nav
+    .fromTo('.s19 .nav19', { y: -30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 3 }, 57)
+    .to('.trans-07-19 .sc-nav19', { autoAlpha: 0, duration: 1 }, 60)
+    // titular morphing
+    .fromTo(h2_19, { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 2.5 }, 60)
+    .to(proxy, { h19: 1, duration: 5, ease: 'none', onUpdate: () => {
+      h2_19.textContent = morphText(H07_TEXT, H19_TEXT, proxy.h19);
+    } }, 60)
+    .to('.trans-07-19 .sc-title19', { autoAlpha: 0, duration: 1 }, 64.5)
+    // párrafo morphing
+    .fromTo(p19, { y: 25, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 2.5 }, 64)
+    .to(proxy, { p19: 1, duration: 5, ease: 'none', onUpdate: () => {
+      if (proxy.p19 >= 0.98) {
+        p19.innerHTML = p19_original_html;
+      } else {
+        p19.textContent = morphText(P07_TEXT, P19_TEXT, proxy.p19);
+      }
+    } }, 64)
+    .to('.trans-07-19 .sc-p19', { autoAlpha: 0, duration: 1 }, 68.5)
+    // botón
+    .fromTo('.s19 .btn19', { scale: 0.75, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 3, ease: 'back.out(1.5)' }, 68)
+    .to('.trans-07-19 .sc-btn19', { autoAlpha: 0, duration: 1 }, 71.5)
+    // arte (manchas pastel y círculo de la Tierra por separado)
+    .set('.s19 .art19', { autoAlpha: 1 }, 71)
+    .fromTo('.s19 .b1', { scale: 0, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 2.5, ease: 'back.out(1.4)' }, 71)
+    .fromTo('.s19 .b2', { scale: 0, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 2.5, ease: 'back.out(1.4)' }, 73)
+    .fromTo('.s19 .art19 img', { scale: 0.75, autoAlpha: 0 }, { scale: 1.11, autoAlpha: 1, duration: 3.5, ease: 'power2.out' }, 75)
+    .to('.trans-07-19 .sc-art19', { autoAlpha: 0, duration: 1 }, 78)
+    // tarjetas con offset / rotación flotante inicial entrando espaciadas
+    .fromTo('.s19 article:nth-child(1)', { x: -35, y: 30, rotation: -6, autoAlpha: 0 }, { x: -25, y: 15, rotation: -5, autoAlpha: 1, duration: 3 }, 78)
+    .fromTo('.s19 article:nth-child(2)', { x: 25, y: -25, rotation: 5, autoAlpha: 0 }, { x: 18, y: -12, rotation: 4, autoAlpha: 1, duration: 3 }, 82)
+    .fromTo('.s19 article:nth-child(3)', { x: -20, y: 25, rotation: -4, autoAlpha: 0 }, { x: -12, y: 12, rotation: -3, autoAlpha: 1, duration: 3 }, 86)
+
+    // 4. Código en vivo (.tag-grid) y alineación de tarjetas a la grilla
+    .to(tagGrid, { autoAlpha: 1, duration: 1.5 }, 88)
+    .to(proxy, { grid: 1, duration: 5.5, ease: 'none', onUpdate: () => {
+      morphGrid.textContent = morphText(GRID_FROM, GRID_TO, proxy.grid);
+    } }, 89)
+    .to('.s19 article', { x: 0, y: 0, rotation: 0, duration: 4.5, ease: 'power2.out', stagger: 0.3 }, 89.5)
+    .to(['.trans-07-19 .sc-card1', '.trans-07-19 .sc-card2', '.trans-07-19 .sc-card3'], { autoAlpha: 0, duration: 1.5, stagger: 0.2 }, 92.5)
+    .fromTo('.s19 .foot19', { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 2 }, 93.5)
+    .to('.trans-07-19', { autoAlpha: 0, duration: 1.5 }, 94)
+    .to(tagGrid, { autoAlpha: 0, duration: 1.5 }, 95)
+
+  // ── 2019 → 2026: Desarme de 2019 y construcción pieza por pieza de 2026 ──
+    // 1. Titular muta hacia 2026 antes de desmontar
+    .to(proxy, { h26: 1, duration: 5, ease: 'none', onUpdate: () => {
+      h2_19.textContent = morphText(H19_TEXT, H26_TEXT, proxy.h26);
+    } }, 99)
+    // 2. Desarme de 2019 pieza por pieza
+    .to('.s19 article:nth-child(3)', { y: 70, autoAlpha: 0, duration: 2.5, ease: 'power2.in' }, 101)
+    .to('.s19 article:nth-child(2)', { y: 70, autoAlpha: 0, duration: 2.5, ease: 'power2.in' }, 102)
+    .to('.s19 article:nth-child(1)', { y: 70, autoAlpha: 0, duration: 2.5, ease: 'power2.in' }, 103)
+    .to('.s19 .btn19', { scale: 0.7, autoAlpha: 0, duration: 2, ease: 'power2.in' }, 102.5)
+    .to(p19, { y: -20, autoAlpha: 0, duration: 2, ease: 'power2.in' }, 103.5)
+    .to(h2_19, { y: -30, autoAlpha: 0, duration: 2, ease: 'power2.in' }, 104.5)
+    .to('.s19 .foot19', { autoAlpha: 0, duration: 1.5 }, 105)
+    .to('.s19 .nav19', { y: -40, autoAlpha: 0, duration: 2.5, ease: 'power2.in' }, 105.5)
+
+    // 3. Andamios de 2026
+    .to('.trans-19-26', { autoAlpha: 1, duration: 1.5 }, 101)
+    .fromTo('.trans-19-26 .scaffold', { scale: 0.92, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 2.5, stagger: 0.2 }, 101.5)
+
+    // 4. Mancha amarilla y globo 3D como continuación de la Tierra plana de 2019
+    .call(() => globe().then((g) => g.start()), null, 102)
+    .set(s26, { autoAlpha: 1 }, 103)
+    .to(proxy, { mask: 1, duration: 13, ease: 'power2.inOut', onUpdate: updateMask }, 103)
+    .fromTo('#globe', { scale: 0.72, autoAlpha: 0.4 }, { scale: 1, autoAlpha: 1, duration: 7, ease: 'power1.out' }, 103)
+    .to('.trans-19-26 .sc-globe26', { autoAlpha: 0, duration: 1.5 }, 109.5)
+    .to(s19, { autoAlpha: 0, duration: 2 }, 107)
+
+    // 5. Código en vivo (.tag-mesh) morphing letra por letra
+    .to(tagMesh, { autoAlpha: 1, duration: 1.5 }, 105)
+    .to(proxy, { mesh: 1, duration: 7, ease: 'none', onUpdate: () => {
+      morphMesh.textContent = morphText(MESH_FROM, MESH_TO, proxy.mesh);
+    } }, 106)
+
+    // 6. Piezas de 2026 entrando una por una
+    // Riel de épocas
+    .fromTo('.s26 .eras', { y: -25, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 3 }, 109)
+    .to('.trans-19-26 .sc-nav26', { autoAlpha: 0, duration: 1.5 }, 112.5)
+    // Botones View source y Rewind
+    .fromTo(['.s26 .btn-src', '.s26 .rewind'], { y: -20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.3, duration: 2.5 }, 113)
+    // Titular 2026 construcción tipográfica
+    .to(proxy, { build: 1, duration: 16, ease: 'none', onUpdate: () => {
       const n = chars26.length;
       chars26.forEach((c, i) => {
         const local = proxy.build * (n + 6) - i;
         c.classList.toggle('scaffold', local < 0);
         c.classList.toggle('outline', local >= 0 && local < 6);
       });
-    } }, 72)
-    .fromTo('.r-w95', { y: 60 }, { y: -80, ease: 'none', duration: 40 }, 60)
-    .fromTo('.r-gif', { y: 30 }, { y: -50, ease: 'none', duration: 40 }, 60)
-    .to('.tag-vt', { autoAlpha: 1, duration: 1.5 }, 92)
-    .to('.tag-vt', { autoAlpha: 0, duration: 1.5 }, 98.5)
-    .to({}, { duration: 6 }, 94);
+    } }, 116)
+    .to('.trans-19-26 .sc-title26', { autoAlpha: 0, duration: 2 }, 121)
+    // Restos flotantes
+    .fromTo('.r-w95', { scale: 0.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 0.7, duration: 3.5 }, 119)
+    .fromTo('.r-gif', { scale: 0.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 0.9, duration: 3.5 }, 120.5)
+    .to(['.trans-19-26 .sc-relic1', '.trans-19-26 .sc-relic2'], { autoAlpha: 0, duration: 1.5, stagger: 0.3 }, 123)
+    // Lede
+    .fromTo('.s26 .lede26', { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 3 }, 123)
+    .to('.trans-19-26 .sc-lede26', { autoAlpha: 0, duration: 1.5 }, 126.5)
+    // Cue
+    .fromTo('.s26 .cue26', { x: 25, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 2.5 }, 126.5)
+    // Parallax continuo en restos
+    .fromTo('.r-w95', { y: 60 }, { y: -80, ease: 'none', duration: 22 }, 118)
+    .fromTo('.r-gif', { y: 30 }, { y: -50, ease: 'none', duration: 22 }, 118)
+    // Cierre
+    .to('.trans-19-26', { autoAlpha: 0, duration: 1.5 }, 127)
+    .to(tagMesh, { autoAlpha: 0, duration: 1.5 }, 128)
+    .to('.tag-vt', { autoAlpha: 1, duration: 1.5 }, 130)
+    .to('.tag-vt', { autoAlpha: 0, duration: 1.5 }, 135)
+    .to({}, { duration: 6 }, 134);
 
   const st = ScrollTrigger.create({
     trigger: '.track', start: 'top top', end: 'bottom bottom', scrub: 0.8, animation: tl,
     onUpdate: (self) => {
       const p = self.progress;
-      if (p > 0.55) globe().then((g) => { g.setProgress(p); g.start(); });
+      if (p > 0.68) globe().then((g) => { g.setProgress(p); g.start(); });
       else if (globePromise) globePromise.then((g) => g.stop());
       // marca la época actual en el riel
-      const era = p < 0.15 ? '1996' : p < 0.4 ? '2007' : p < 0.62 ? '2019' : '2026';
+      const era = p < 0.15 ? '1996' : p < 0.40 ? '2007' : p < 0.71 ? '2019' : '2026';
       $$('.eras button').forEach((b) => b.classList.toggle('on', b.dataset.era === era));
     },
   });
 
   // riel de épocas y rebobinar
-  const stops = { 1996: 0, 2007: 0.31, 2019: 0.53, 2026: 1 };
+  const stops = { 1996: 0, 2007: 0.23, 2019: 0.67, 2026: 1 };
   const go = (f) => lenis.scrollTo(st.start + (st.end - st.start) * f, { duration: 2.2 });
   $$('.eras button').forEach((b) => b.addEventListener('click', () => go(stops[b.dataset.era])));
   $('#rewind').addEventListener('click', () => go(0));
