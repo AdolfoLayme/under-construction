@@ -118,6 +118,7 @@ img { max-width: 100%; }
 .s19 article h3 { font: 600 19px Poppins, sans-serif; margin: 0 0 6px; }
 .s19 article p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
 .s19 article .yr { display: inline-block; margin-top: 14px; font: 600 12px Inter, sans-serif; color: var(--brand); background: #ECEBFD; padding: 3px 10px; border-radius: 99px; }
+.s19 .foot19 { padding: 24px 6vw; display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; background: var(--soft); border-top: 1px solid #ECEEF6; }
 .s19 .tag-grid { right: 6vw; top: auto; bottom: calc(100% - 100vh + 24px); }
 
 /* ───────── transición responsiva iPhone (2007 → 2010 → 2014) ───────── */
