@@ -5,7 +5,6 @@ import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import { morphText } from './morph.js';
 import { setupVivo26 } from './vivo26.js';
-import { setupWarp } from './warp.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -595,7 +594,6 @@ function startStory() {
   $('.story .track').style.height = `${Math.round(tl.duration() * 30)}vh`;
   const at = (lbl) => tl.labels[lbl] / tl.duration();
   const SHOW = ['1996', '2000', '2004', '2007', '2013', '2019', '2022', '2026'];
-  setupWarp(tl, SHOW);
 
   const st = ScrollTrigger.create({
     trigger: '.track', start: 'top top', end: 'bottom bottom', scrub: 1.6, animation: tl, // antes scrub 0.8: ahora las animaciones alcanzan al scroll más despacio
