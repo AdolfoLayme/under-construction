@@ -544,7 +544,7 @@ function startStory() {
   const D0 = tl.duration();
   window.__mapOld = (p) => {
     const t = p * D0;
-    const t2 = t + (t >= 15 ? 58 : 0) + (t >= 50 ? 32 : 0) + (t >= 99 ? 32 : 0);
+    const t2 = t + (t >= 15 ? 40 : 0) + (t >= 50 ? 22 : 0) + (t >= 99 ? 32 : 0);
     return Math.min(1, t2 / tl.duration());
   };
   const INTRO_2000 = "It's 2000. The Web survived Y2K and went Flash-crazy: splash intros with a Skip button, scrolling marquees, glowing titles and tables nested inside tables. Everybody wants to be a portal.";
@@ -566,12 +566,6 @@ function startStory() {
   const DEMOLISH = (k, i) => ({ y: k * k * innerHeight * 0.55, rotation: (i % 2 ? 1 : -1) * 16 * k, opacity: 1 - k });
   const REMODEL_FX = {
     // 2000, Flash: cada pieza llega girando desde el fondo, como una intro de Flash
-    v2000: { ease: gsap.parseEase('back.out(1.6)'), enter: (k, i) => ({ scale: 1 - 0.85 * k, rotation: (i % 2 ? 1 : -1) * 200 * k, opacity: 1 - Math.max(0, k), filter: `blur(${(Math.max(0, k) * 6).toFixed(1)}px)` }) },
-    // 2004, CSS: las cajas se deslizan desde los costados y encajan en la columna
-    v2004: { ease: gsap.parseEase('power3.out'), enter: (k, i) => ({ x: (i % 2 ? 1 : -1) * k * innerWidth * 0.7, opacity: 1 - Math.max(0, k) * 0.6 }) },
-    // 2013, plano: suben desde abajo con un rebote elástico, sin sombras
-    v2013: { ease: gsap.parseEase('elastic.out(1, 0.55)'), enter: (k) => ({ y: k * innerHeight * 0.6, opacity: 1 - Math.max(0, k) }) },
-    // 2022, vidrio: flotan hacia arriba desenfocadas y se aclaran como vidrio esmerilado
     v2022: { ease: gsap.parseEase('power2.out'), enter: (k) => ({ y: 90 * k, scale: 1 - 0.1 * k, opacity: 1 - k, filter: `blur(${(k * 18).toFixed(1)}px)` }) },
   };
   function remodel(at, dur, rootEl, pieces, cls, label, texts = []) {
@@ -587,7 +581,16 @@ function startStory() {
       .fromTo(st, { p: 0 }, { p: 1, duration: dur, ease: 'none', onUpdate: () => {
         rootEl.classList.toggle(cls, st.p > 0.02);
         const fx = REMODEL_FX[cls];
-        els.forEach((el, i) => {
+        // eras sin efecto propio: el giro original, intacto
+        if (!fx) els.forEach((el, i) => {
+          const s0 = n > 1 ? (i / (n - 1)) * (1 - win) : 0;
+          const l = Math.min(1, Math.max(0, (st.p - s0) / win));
+          el.classList.toggle(cls, l >= 0.5);
+          el.classList.toggle('remodeling', l > 0 && l < 1);
+          const k = l < 0.5 ? l * 2 : (1 - l) * 2;
+          gsap.set(el, { rotationX: k * 86, transformPerspective: 900 });
+        });
+        else els.forEach((el, i) => {
           const s0 = n > 1 ? (i / (n - 1)) * (1 - win2) : 0;
           const l = Math.min(1, Math.max(0, (st.p - s0) / win2));
           el.classList.toggle(cls, l >= 0.5);
@@ -619,16 +622,16 @@ function startStory() {
     [[h2_19, H19_TEXT, H22_TEXT], [p19, P19_TEXT, P22, p19_original_html]]);
   tl.addLabel('show2022', 103).addLabel('stop2022', 127);
   // 2007 → 2013
-  tl.shiftChildren(32, true, 50);
-  remodel(52, 20, s07, ['.s07 .bar', '.s07 .logo', '.s07 .tabs', '.s07 .box-about', '.s07 .reflect', '.s07 h3', '.s07 .pill', '.s07 .box-feed', '.s07 aside .box', '.s07 .foot07'], 'v2013', '2007 → 2013',
+  tl.shiftChildren(22, true, 50);
+  remodel(52, 12, s07, ['.s07 .bar', '.s07 .logo', '.s07 .tabs', '.s07 .box-about', '.s07 .reflect', '.s07 h3', '.s07 .pill', '.s07 .box-feed', '.s07 aside .box', '.s07 .foot07'], 'v2013', '2007 → 2013',
     [[h3_07, H07_TEXT, H13], [p07, p07_text, P13, p07_html]]);
-  tl.addLabel('show2013', 52).addLabel('stop2013', 76);
+  tl.addLabel('show2013', 52).addLabel('stop2013', 66);
   // 1996 → 2000 → 2004
-  tl.shiftChildren(58, true, 15);
+  tl.shiftChildren(40, true, 15);
   tl.to(tagFont, { autoAlpha: 0, duration: 1 }, 15);
-  remodel(16, 20, s96, P96, 'v2000', '1996 → 2000', [[intro, introTo, INTRO_2000]]);
-  remodel(43, 20, s96, P96, 'v2004', '2000 → 2004', [[intro, INTRO_2000, INTRO_2004]]);
-  tl.addLabel('show2000', 16).addLabel('stop2000', 38).addLabel('show2004', 43).addLabel('stop2004', 66);
+  remodel(16, 12, s96, P96, 'v2000', '1996 → 2000', [[intro, introTo, INTRO_2000]]);
+  remodel(34, 12, s96, P96, 'v2004', '2000 → 2004', [[intro, INTRO_2000, INTRO_2004]]);
+  tl.addLabel('show2000', 16).addLabel('stop2000', 30).addLabel('show2004', 34).addLabel('stop2004', 49);
 
   // descansos: al terminar cada época, una ficha con lo que la definía
   const CHIPS = [
