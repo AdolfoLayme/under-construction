@@ -1062,3 +1062,33 @@ img { max-width: 100%; }
 .xray-in table { background: #fff; }
 .calm .xray26, .calm .glass-lens { display: none; }
 @media (max-width: 720px) { .glass-lens { width: 116px; height: 116px; margin: -58px 0 0 -58px; } .glass-lens span { font-size: 8px; margin-top: 64px; } }
+
+/* ── 10-nov: tomado de los guardados de Adolfo (border-beam, luz que sigue al cursor, thinking orbs) ── */
+@property --beam { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+/* una chispa de luz da la vuelta al borde de cada tarjeta, cada una desfasada */
+.best-card::before {
+  content: ''; position: absolute; inset: -1.5px; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from var(--beam), transparent 0 72%, rgba(255, 194, 26, .9) 84%, #fff 88%, transparent 92%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: beam26 5.5s linear infinite; animation-delay: calc(var(--i, 0) * -0.7s);
+}
+@keyframes beam26 { to { --beam: 360deg; } }
+/* foco de luz bajo el cursor */
+.best-card::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(160px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 194, 26, .2), transparent 70%);
+}
+.best-card:hover::after { opacity: 1; }
+.best-card > * { position: relative; z-index: 1; }
+/* el agente que "lee" la página: una esfera de puntos que piensa */
+.agent26 {
+  display: inline-flex; align-items: center; gap: 7px; margin-left: auto; padding: 3px 11px 3px 4px; border-radius: 999px;
+  background: rgba(23, 19, 11, .88); color: #FFF4D2; font: 600 11px/1 Inter, sans-serif; white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+}
+.agent26 canvas { width: 22px; height: 22px; display: block; }
+.agent26 span { min-width: 15ch; transition: opacity .35s; }
+@media (prefers-reduced-motion: reduce) { .best-card::before { animation: none; opacity: 0; } }
+/* @media (max-width: 600px) { .agent26 span { min-width: 0; } .agent26 { font-size: 10px; } } */
+@media (max-width: 600px) { .agent26 span { display: none; } .agent26 { padding: 3px; } }

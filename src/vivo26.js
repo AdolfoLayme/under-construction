@@ -175,6 +175,55 @@ function setupMagnets() {
   });
 }
 
+// ── 10-nov (guardados de Adolfo): luz bajo el cursor en las tarjetas ──
+function setupCardLight() {
+  document.querySelectorAll('.best-card').forEach((c, i) => {
+    c.style.setProperty('--i', i % 8);
+    c.addEventListener('pointermove', (e) => {
+      const r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      c.style.setProperty('--my', `${e.clientY - r.top}px`);
+    });
+  });
+}
+
+// ── 10-nov: "thinking orb" — 2026 es la era de los agentes: uno lee esta página mientras la miras ──
+function setupAgent() {
+  const head = $('.s26 .best-web-head');
+  if (!head) return;
+  const pill = document.createElement('div');
+  pill.className = 'agent26';
+  pill.setAttribute('aria-hidden', 'true');
+  pill.innerHTML = '<canvas width="44" height="44"></canvas><span>Agent reading this page…</span>';
+  head.appendChild(pill);
+  const cv = pill.querySelector('canvas'), g = cv.getContext('2d'), label = pill.querySelector('span');
+  // esfera de Fibonacci: 70 puntos repartidos parejo, girando
+  const N = 70, P = Array.from({ length: N }, (_, i) => {
+    const y = 1 - (2 * (i + 0.5)) / N, r = Math.sqrt(1 - y * y), a = i * 2.39996;
+    return [Math.cos(a) * r, y, Math.sin(a) * r];
+  });
+  let t = 0;
+  const draw = () => {
+    t += reduced ? 0 : 0.016;
+    g.clearRect(0, 0, 44, 44);
+    const breathe = 1 + Math.sin(t * 2.2) * 0.08, ca = Math.cos(t * 0.9), sa = Math.sin(t * 0.9), cb = Math.cos(0.5), sb = Math.sin(0.5);
+    for (const [x, y, z] of P) {
+      const x1 = x * ca + z * sa, z1 = -x * sa + z * ca, y1 = y * cb - z1 * sb, z2 = y * sb + z1 * cb;
+      const k = (z2 + 1) / 2;
+      g.fillStyle = `rgba(255,${180 + 60 * k | 0},${40 + 120 * k | 0},${0.25 + 0.75 * k})`;
+      g.beginPath(); g.arc(22 + x1 * 17 * breathe, 22 + y1 * 17 * breathe, 0.8 + 1.4 * k, 0, 6.283); g.fill();
+    }
+  };
+  gsap.ticker.add(() => { if (document.documentElement.classList.contains('built26')) draw(); });
+  draw();
+  const STEPS = ['Agent reading this page…', 'Parsing 1996 HTML…', 'Comparing 30 years…', 'Found: still under construction', 'Summarising for you…'];
+  let k = 0;
+  if (!reduced) setInterval(() => {
+    label.style.opacity = 0;
+    setTimeout(() => { label.textContent = STEPS[++k % STEPS.length]; label.style.opacity = 1; }, 350);
+  }, 2600);
+}
+
 export function setupVivo26() {
   const s26 = $('#s26');
   if (!s26) return;
@@ -185,4 +234,6 @@ export function setupVivo26() {
   if (!reduced) setupLens(s26);
   setupXray(s26);
   setupMagnets();
+  setupCardLight();
+  setupAgent();
 }
