@@ -244,6 +244,8 @@ export function createGlobe(canvas, { small = false, reduced = false } = {}) {
     earth.getWorldPosition(earthCenter);
     const toCam = new Vector3();
 
+    const candidates = [];
+
     pinMeshes.forEach((mesh, i) => {
       const wp = new Vector3();
       mesh.getWorldPosition(wp);
@@ -255,34 +257,83 @@ export function createGlobe(canvas, { small = false, reduced = false } = {}) {
       mesh.visible = isFront;
 
       const btn = domPinButtons[i];
-      if (btn) {
-        if (isFront) {
-          const sp = wp.clone().project(camera);
-          const px = (sp.x * 0.5 + 0.5) * r.width + r.left;
-          const py = (-(sp.y * 0.5) + 0.5) * r.height + r.top;
-          btn.style.display = 'flex';
-          btn.style.left = `${px}px`;
-          btn.style.top = `${py}px`;
-          btn.classList.toggle('active', i === activePinIndex);
+      if (!btn) return;
 
-          // Si es el pin activo, actualizar posición de la tarjeta
-          if (i === activePinIndex && pinCard) {
-            const cardW = 280;
-            const cardH = 150;
-            let cx = px + 14;
-            let cy = py - cardH / 2;
-            if (cx + cardW > window.innerWidth - 16) cx = px - cardW - 14;
-            if (cx < 16) cx = 16;
-            if (cy + cardH > window.innerHeight - 16) cy = window.innerHeight - cardH - 16;
-            if (cy < 60) cy = 60;
-            pinCard.style.left = `${cx}px`;
-            pinCard.style.top = `${cy}px`;
+      if (!isFront) {
+        btn.style.display = 'none';
+        if (i === activePinIndex && pinCard) {
+          closePin();
+        }
+        return;
+      }
+
+      const sp = wp.clone().project(camera);
+      const px = (sp.x * 0.5 + 0.5) * r.width + r.left;
+      const py = (-(sp.y * 0.5) + 0.5) * r.height + r.top;
+
+      candidates.push({
+        index: i,
+        mesh,
+        btn,
+        dot,
+        px,
+        py,
+        isActive: i === activePinIndex
+      });
+    });
+
+    // Ordenar: pin activo primero, luego por dot descendente (los más frontales y cercanos)
+    candidates.sort((a, b) => {
+      if (a.isActive && !b.isActive) return -1;
+      if (!a.isActive && b.isActive) return 1;
+      return b.dot - a.dot;
+    });
+
+    // Detección de colisiones en pantalla: si dos etiquetas se tocan, ocultar la de atrás
+    const halfW = 28;
+    const halfH = 12;
+    const placedBoxes = [];
+
+    candidates.forEach((cand) => {
+      const box = {
+        left: cand.px - halfW,
+        right: cand.px + halfW,
+        top: cand.py - halfH,
+        bottom: cand.py + halfH
+      };
+
+      let collides = false;
+      if (!cand.isActive) {
+        for (const p of placedBoxes) {
+          const overlap = !(box.right <= p.left || box.left >= p.right || box.bottom <= p.top || box.top >= p.bottom);
+          if (overlap) {
+            collides = true;
+            break;
           }
-        } else {
-          btn.style.display = 'none';
-          if (i === activePinIndex && pinCard) {
-            closePin();
-          }
+        }
+      }
+
+      if (collides) {
+        cand.btn.style.display = 'none';
+      } else {
+        cand.btn.style.display = 'flex';
+        cand.btn.style.left = `${cand.px}px`;
+        cand.btn.style.top = `${cand.py}px`;
+        cand.btn.classList.toggle('active', cand.isActive);
+        placedBoxes.push(box);
+
+        // Si es el pin activo, actualizar posición de la tarjeta
+        if (cand.isActive && pinCard) {
+          const cardW = 280;
+          const cardH = 150;
+          let cx = cand.px + 14;
+          let cy = cand.py - cardH / 2;
+          if (cx + cardW > window.innerWidth - 16) cx = cand.px - cardW - 14;
+          if (cx < 16) cx = 16;
+          if (cy + cardH > window.innerHeight - 16) cy = window.innerHeight - cardH - 16;
+          if (cy < 60) cy = 60;
+          pinCard.style.left = `${cx}px`;
+          pinCard.style.top = `${cy}px`;
         }
       }
     });

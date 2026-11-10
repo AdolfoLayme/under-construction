@@ -120,10 +120,10 @@ function startStory() {
   const P07_TEXT = "Pages stop being brochures. JavaScript fetches data in the background.";
   const P19_TEXT = "More people browse on phones than on computers. Instead of a separate mobile site, one layout stretches and stacks to fit.";
 
-  // SplitText para titular 2019: cada letra entra cayendo y rebotando mientras muta
-  h2_19.textContent = H07_TEXT;
-  const title19 = new SplitText(h2_19, { type: 'chars', charsClass: 'ch19' });
-  const chars19 = title19.chars;
+  // SplitText para titular 2019: cada letra entra cayendo y rebotando
+  h2_19.textContent = H19_TEXT;
+  let title19 = new SplitText(h2_19, { type: 'words,chars', charsClass: 'ch19' });
+  let chars19 = title19.chars;
   chars19.forEach((c) => { c.style.display = 'inline-block'; c.style.willChange = 'transform, opacity'; });
 
   const tagGrid = $('.tag-grid');
@@ -294,18 +294,12 @@ function startStory() {
     // titular morphing letra por letra con SplitText
     .set(h2_19, { autoAlpha: 1 }, 61)
     .fromTo(chars19, { y: -160, rotation: (i) => (i % 2 === 0 ? -18 : 18), scale: 0.5, autoAlpha: 0 }, { y: 0, rotation: 0, scale: 1, autoAlpha: 1, stagger: 0.04, duration: 3.5, ease: 'back.out(1.6)' }, 61)
-    .to(proxy, { h19: 1, duration: 4.5, ease: 'none', onUpdate: () => {
-      const morphed = morphText(H07_TEXT, H19_TEXT, proxy.h19);
-      for (let i = 0; i < chars19.length; i++) {
-        if (i < morphed.length) {
-          chars19[i].textContent = morphed[i] === ' ' ? '\u00A0' : morphed[i];
-          chars19[i].style.display = 'inline-block';
-        } else {
-          chars19[i].textContent = '';
-          chars19[i].style.display = 'none';
-        }
-      }
-    } }, 61)
+    .to(proxy, { h19: 1, duration: 4.5, ease: 'none' }, 61)
+    .call(() => {
+      // Al terminar la animación, restaurar el texto limpio y completo de 2019
+      if (title19 && title19.revert) title19.revert();
+      h2_19.textContent = H19_TEXT;
+    }, null, 65.5)
     .to('.trans-07-19 .sc-title19', { autoAlpha: 0, duration: 0.8 }, 65.5)
     // párrafo morphing
     .fromTo(p19, { y: 260, scale: 0.88, rotation: 4, autoAlpha: 0 }, { y: 0, scale: 1, rotation: 0, autoAlpha: 1, duration: 2.5, ease: 'back.out(1.3)' }, 65)
@@ -363,17 +357,9 @@ function startStory() {
 
   // ── 2019 → 2026: Desarme de 2019 y construcción pieza por pieza de 2026 ──
     // 1. Titular muta hacia 2026 antes de desmontar
+    // 1. Titular muta hacia 2026 antes de desmontar
     .to(proxy, { h26: 1, duration: 5, ease: 'none', onUpdate: () => {
-      const morphed = morphText(H19_TEXT, H26_TEXT, proxy.h26);
-      for (let i = 0; i < chars19.length; i++) {
-        if (i < morphed.length) {
-          chars19[i].textContent = morphed[i] === ' ' ? '\u00A0' : morphed[i];
-          chars19[i].style.display = 'inline-block';
-        } else {
-          chars19[i].textContent = '';
-          chars19[i].style.display = 'none';
-        }
-      }
+      h2_19.textContent = morphText(H19_TEXT, H26_TEXT, proxy.h26);
     } }, 99)
     // 2. Desarme de 2019 pieza por pieza
     .to('.s19 article:nth-child(3)', { y: 70, autoAlpha: 0, duration: 2.5, ease: 'power2.in' }, 101)
@@ -468,6 +454,9 @@ function startStory() {
       // marca la época actual en el riel
       const era = p < 0.15 ? '1996' : p < 0.40 ? '2007' : p < 0.71 ? '2019' : '2026';
       $$('.eras button').forEach((b) => b.classList.toggle('on', b.dataset.era === era));
+      if (p >= 0.64 && p <= 0.71) {
+        if (h2_19.textContent !== H19_TEXT) h2_19.textContent = H19_TEXT;
+      }
     },
   });
   window.__tl = tl;

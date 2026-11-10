@@ -5,8 +5,10 @@ import { execSync } from 'node:child_process';
 
 const CAPTURES_DIR_V1 = '/home/adolfo/Proyectos/web/evolucion-web-encargo/capturas-vivo';
 const CAPTURES_DIR_V2 = '/home/adolfo/Proyectos/web/evolucion-web-encargo/capturas-vivo-2';
+const CAPTURES_DIR_V3 = '/home/adolfo/Proyectos/web/evolucion-web-encargo/capturas-vivo-3';
 fs.mkdirSync(CAPTURES_DIR_V1, { recursive: true });
 fs.mkdirSync(CAPTURES_DIR_V2, { recursive: true });
+fs.mkdirSync(CAPTURES_DIR_V3, { recursive: true });
 
 const VIEWPORTS = [
   { width: 360, height: 740, name: '360x740' },
@@ -56,6 +58,13 @@ async function run() {
       e_hamburgerMenuOpensMobile: false,
       f_lettersSettledIn360and390: false,
       g_globeEntirelyInside768x1024: false,
+    },
+    vivo3Checks: {
+      h_title19TextContentAndInnerTextClean: false,
+      i_no2026PieceOverlapsIn9Sizes: false,
+      j_noVisiblePinLabelsOverlap: false,
+      k_darkModeContrastGreaterEqual45: false,
+      l_mobileBarSingleLineAnd4LinksVisible: false,
     },
     urlChecks: [],
     screenshots: []
@@ -162,11 +171,32 @@ async function run() {
   }
 
   // Check 2019 in Desktop: Light mode screenshot, Dark mode toggle, Dark mode screenshot
-  console.log('Testing 2019 Dark Mode toggle (Check d)...');
+  console.log('Testing 2019 Dark Mode toggle (Check d) & 2019 Title text (Check h)...');
   await scrollToProgress(pageDesk, 0.67);
-  const shot2019Light = path.join(CAPTURES_DIR_V2, '2019-claro.png');
-  await pageDesk.screenshot({ path: shot2019Light });
-  results.screenshots.push(shot2019Light);
+  const shot2019LightV2 = path.join(CAPTURES_DIR_V2, '2019-claro.png');
+  const shot2019LightV3 = path.join(CAPTURES_DIR_V3, '2019-claro.png');
+  await pageDesk.screenshot({ path: shot2019LightV2 });
+  await pageDesk.screenshot({ path: shot2019LightV3 });
+  results.screenshots.push(shot2019LightV2, shot2019LightV3);
+
+  // Check (h): Con 2019 completa, el textContent del titular es exactamente la frase final y su innerText no tiene espacios dobles ni cortes dentro de palabras
+  const title19Info = await pageDesk.evaluate(() => {
+    const el = document.querySelector('.s19 h2');
+    if (!el) return { textContent: '', innerText: '', match: false, cleanWords: false };
+    const textContent = el.textContent.trim();
+    const innerText = el.innerText.trim();
+    const target = "It's 2019. One page now fits every screen.";
+    const hasDoubleSpace = /\s{2,}/.test(innerText);
+    const hasBrokenWord = /\b[A-Za-z]\s[A-Za-z]\b/.test(innerText);
+    return {
+      textContent,
+      innerText,
+      match: textContent === target,
+      cleanWords: !hasDoubleSpace && !hasBrokenWord
+    };
+  });
+  results.vivo3Checks.h_title19TextContentAndInnerTextClean = title19Info.match && title19Info.cleanWords;
+  console.log(`  (h) Titular 2019: exact="${title19Info.match}" cleanWords="${title19Info.cleanWords}" | Pass=${results.vivo3Checks.h_title19TextContentAndInnerTextClean}`);
 
   const bgLight = await pageDesk.evaluate(() => window.getComputedStyle(document.querySelector('#s19')).backgroundColor);
   await pageDesk.click('#darkToggle19');
@@ -174,12 +204,72 @@ async function run() {
   const bgDark = await pageDesk.evaluate(() => window.getComputedStyle(document.querySelector('#s19')).backgroundColor);
   const isDarkModeClass = await pageDesk.evaluate(() => document.querySelector('#s19').classList.contains('dark-mode'));
 
-  const shot2019Dark = path.join(CAPTURES_DIR_V2, '2019-oscuro.png');
-  await pageDesk.screenshot({ path: shot2019Dark });
-  results.screenshots.push(shot2019Dark);
+  const shot2019DarkV2 = path.join(CAPTURES_DIR_V2, '2019-oscuro.png');
+  const shot2019DarkV3 = path.join(CAPTURES_DIR_V3, '2019-oscuro.png');
+  await pageDesk.screenshot({ path: shot2019DarkV2 });
+  await pageDesk.screenshot({ path: shot2019DarkV3 });
+  results.screenshots.push(shot2019DarkV2, shot2019DarkV3);
 
   results.vivo2Checks.d_darkModeTogglesBackground = (bgLight !== bgDark) && isDarkModeClass;
   console.log(`  (d) Dark mode toggle: Light=${bgLight} -> Dark=${bgDark} | Pass=${results.vivo2Checks.d_darkModeTogglesBackground}`);
+
+  // Check (k): Contraste >= 4.5 de cada texto de 2019 en modo oscuro
+  console.log('Testing 2019 Dark Mode contrast (Check k)...');
+  const contrastCheck = await pageDesk.evaluate(() => {
+    function parseRgb(colorStr) {
+      const m = colorStr.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (!m) return [0, 0, 0];
+      return [parseInt(m[1]), parseInt(m[2]), parseInt(m[3])];
+    }
+    function relLuminance(rgb) {
+      const srgb = rgb.map(v => {
+        const c = v / 255;
+        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * srgb[0] + 0.7152 * srgb[1] + 0.0722 * srgb[2];
+    }
+    function getContrast(rgb1, rgb2) {
+      const l1 = relLuminance(rgb1);
+      const l2 = relLuminance(rgb2);
+      const lighter = Math.max(l1, l2);
+      const darker = Math.min(l1, l2);
+      return (lighter + 0.05) / (darker + 0.05);
+    }
+    function getEffectiveBg(el) {
+      let cur = el;
+      while (cur && cur !== document.documentElement) {
+        const bg = window.getComputedStyle(cur).backgroundColor;
+        const m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+        if (m) {
+          const alpha = m[4] !== undefined ? parseFloat(m[4]) : 1;
+          if (alpha > 0.5) return [parseInt(m[1]), parseInt(m[2]), parseInt(m[3])];
+        }
+        cur = cur.parentElement;
+      }
+      return [18, 18, 22];
+    }
+
+    const els = Array.from(document.querySelectorAll('#s19 *')).filter(el => {
+      return Array.from(el.childNodes).some(n => n.nodeType === 3 && n.textContent.trim().length > 0);
+    });
+
+    let allPass = true;
+    const failures = [];
+    for (const el of els) {
+      const cs = window.getComputedStyle(el);
+      const fg = parseRgb(cs.color);
+      const bg = getEffectiveBg(el);
+      const cr = getContrast(fg, bg);
+      if (cr < 4.5) {
+        allPass = false;
+        failures.push({ text: el.textContent.trim().slice(0, 24), cr: cr.toFixed(2) });
+      }
+    }
+    return { allPass, failuresCount: failures.length, failures };
+  });
+  results.vivo3Checks.k_darkModeContrastGreaterEqual45 = contrastCheck.allPass;
+  console.log(`  (k) Dark mode contrast >= 4.5: Pass=${results.vivo3Checks.k_darkModeContrastGreaterEqual45} (failures: ${contrastCheck.failuresCount})`);
+
   await pageDesk.click('#darkToggle19'); // Restore light mode
 
   // Check for .trans-07-19 leaks at 2019 completion (p = 0.67)
@@ -260,19 +350,24 @@ async function run() {
   results.vivo2Checks.b_pinCardDisplaysOnHoverOrTap = pinCardCheck;
   console.log(`  (b) Pin Card Display: Pass=${results.vivo2Checks.b_pinCardDisplaysOnHoverOrTap}`);
 
-  const shotPinCard = path.join(CAPTURES_DIR_V2, 'pin-card-abierta.png');
-  await pageDesk.screenshot({ path: shotPinCard });
-  results.screenshots.push(shotPinCard);
+  const shotPinCardV2 = path.join(CAPTURES_DIR_V2, 'pin-card-abierta.png');
+  const shotPinCardV3 = path.join(CAPTURES_DIR_V3, 'pin-card-abierta.png');
+  await pageDesk.screenshot({ path: shotPinCardV2 });
+  await pageDesk.screenshot({ path: shotPinCardV3 });
+  results.screenshots.push(shotPinCardV2, shotPinCardV3);
 
   // Capture Best of Web strip
-  const shotFranja = path.join(CAPTURES_DIR_V2, 'franja-enlaces.png');
+  const shotFranjaV2 = path.join(CAPTURES_DIR_V2, 'franja-enlaces.png');
+  const shotFranjaV3 = path.join(CAPTURES_DIR_V3, 'franja-enlaces.png');
   const bestWebEl = await pageDesk.$('#bestWeb');
   if (bestWebEl) {
-    await bestWebEl.screenshot({ path: shotFranja });
+    await bestWebEl.screenshot({ path: shotFranjaV2 });
+    await bestWebEl.screenshot({ path: shotFranjaV3 });
   } else {
-    await pageDesk.screenshot({ path: shotFranja });
+    await pageDesk.screenshot({ path: shotFranjaV2 });
+    await pageDesk.screenshot({ path: shotFranjaV3 });
   }
-  results.screenshots.push(shotFranja);
+  results.screenshots.push(shotFranjaV2, shotFranjaV3);
 
   // Check all new links (Check c)
   console.log('Testing all new links have valid href, target=_blank, and rel=noopener (Check c)...');
@@ -323,9 +418,30 @@ async function run() {
   const burgerDisplayAfter = await pageMob.evaluate(() => window.getComputedStyle(document.querySelector('#links19')).display);
   const burgerHasOpenClass = await pageMob.evaluate(() => document.querySelector('#links19').classList.contains('open'));
 
-  const shotMenuMobile = path.join(CAPTURES_DIR_V2, '2019-menu-mobile.png');
-  await pageMob.screenshot({ path: shotMenuMobile });
-  results.screenshots.push(shotMenuMobile);
+  const shotMenuMobileV2 = path.join(CAPTURES_DIR_V2, '2019-menu-mobile.png');
+  const shotMenuMobileV3 = path.join(CAPTURES_DIR_V3, '2019-menu-mobile.png');
+  await pageMob.screenshot({ path: shotMenuMobileV2 });
+  await pageMob.screenshot({ path: shotMenuMobileV3 });
+  results.screenshots.push(shotMenuMobileV2, shotMenuMobileV3);
+
+  // Check (l): En 390x844 la barra de 2019 mide una sola línea de alto y el menú abierto muestra 4 enlaces visibles
+  const mobNavCheck = await pageMob.evaluate(() => {
+    const nav = document.querySelector('.nav19');
+    const navRect = nav ? nav.getBoundingClientRect() : null;
+    const links = document.querySelector('#links19');
+    const aTags = Array.from(links ? links.querySelectorAll('a') : []).map(a => {
+      const r = a.getBoundingClientRect();
+      const cs = window.getComputedStyle(a);
+      return cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0 && r.width > 0 && r.height > 0;
+    });
+    return {
+      singleLine: navRect ? navRect.height <= 60 : false,
+      navHeight: navRect ? Math.round(navRect.height) : 0,
+      visibleLinksCount: aTags.filter(Boolean).length
+    };
+  });
+  results.vivo3Checks.l_mobileBarSingleLineAnd4LinksVisible = mobNavCheck.singleLine && (mobNavCheck.visibleLinksCount === 4);
+  console.log(`  (l) Mobile 2019 nav single line & 4 links: singleLine=${mobNavCheck.singleLine} (${mobNavCheck.navHeight}px) links=${mobNavCheck.visibleLinksCount} | Pass=${results.vivo3Checks.l_mobileBarSingleLineAnd4LinksVisible}`);
 
   results.vivo2Checks.e_hamburgerMenuOpensMobile = (burgerDisplayBefore === 'none') && (burgerDisplayAfter !== 'none') && burgerHasOpenClass;
   console.log(`  (e) Hamburger Menu: before=${burgerDisplayBefore} -> after=${burgerDisplayAfter} | Pass=${results.vivo2Checks.e_hamburgerMenuOpensMobile}`);
@@ -373,6 +489,8 @@ async function run() {
   let lettersSettled360 = false;
   let lettersSettled390 = false;
   let globeFits768 = false;
+  let totalPieceOverlaps = 0;
+  let totalPinOverlaps = 0;
 
   for (const vp of VIEWPORTS) {
     const p = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
@@ -469,6 +587,66 @@ async function run() {
       };
     }, vp);
 
+    // Check (i): En 2026, ningún par de piezas (.title26, el párrafo .lede26, .cue26, la franja #bestWeb y el canvas #globe) se solapa
+    const pieceOverlapInfo = await p.evaluate(() => {
+      const getR = (sel) => {
+        const el = document.querySelector(sel);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        const style = window.getComputedStyle(el);
+        const visible = style.display !== 'none' && style.visibility !== 'hidden' && parseFloat(style.opacity) > 0;
+        return { sel, left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom), width: Math.round(r.width), height: Math.round(r.height), visible };
+      };
+      const pieces = {
+        title: getR('.s26 .title26'),
+        lede: getR('.s26 .lede26'),
+        cue: getR('.s26 .cue26'),
+        bestWeb: getR('#bestWeb'),
+        globe: getR('#globe')
+      };
+      const items = Object.entries(pieces).filter(([k, v]) => v && v.visible);
+      let overlaps = 0;
+      const details = [];
+      for (let i = 0; i < items.length; i++) {
+        for (let j = i + 1; j < items.length; j++) {
+          const [nameA, a] = items[i];
+          const [nameB, b] = items[j];
+          const overlap = !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+          if (overlap) {
+            overlaps++;
+            details.push(`${nameA} and ${nameB}`);
+          }
+        }
+      }
+      return { overlaps, details };
+    });
+    totalPieceOverlaps += pieceOverlapInfo.overlaps;
+
+    // Check (j): No hay etiquetas de pines visibles que se solapen
+    const pinOverlapInfo = await p.evaluate(() => {
+      const btns = Array.from(document.querySelectorAll('.globe-pin-btn')).map(b => {
+        const r = b.getBoundingClientRect();
+        const style = window.getComputedStyle(b);
+        const visible = style.display !== 'none' && style.visibility !== 'hidden' && parseFloat(style.opacity) > 0;
+        return { left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom), visible, text: b.textContent.trim() };
+      }).filter(b => b.visible);
+      let overlaps = 0;
+      const details = [];
+      for (let i = 0; i < btns.length; i++) {
+        for (let j = i + 1; j < btns.length; j++) {
+          const a = btns[i];
+          const b = btns[j];
+          const overlap = !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+          if (overlap) {
+            overlaps++;
+            details.push(`${a.text}-${b.text}`);
+          }
+        }
+      }
+      return { overlaps, details, count: btns.length };
+    });
+    totalPinOverlaps += pinOverlapInfo.overlaps;
+
     // V1 capturas
     const shotPathV1 = path.join(CAPTURES_DIR_V1, `final-2026-${vp.name}.png`);
     await p.screenshot({ path: shotPathV1 });
@@ -481,18 +659,25 @@ async function run() {
       results.screenshots.push(shotPathV2);
     }
 
+    // V3 capturas requeridas
+    const shotPathV3 = path.join(CAPTURES_DIR_V3, `final-2026-${vp.name}.png`);
+    await p.screenshot({ path: shotPathV3 });
+    results.screenshots.push(shotPathV3);
+
     if (vp.name === '360x740') lettersSettled360 = !check.hasScaffoldOrOutline && check.lastLineAligned;
     if (vp.name === '390x844') lettersSettled390 = !check.hasScaffoldOrOutline && check.lastLineAligned;
     if (vp.name === '768x1024') globeFits768 = check.globeEntirelyInside;
 
-    results.title26Checks.push({ viewport: vp.name, ...check });
-    console.log(`  ${vp.name.padEnd(10)}: mL=${check.marginL.toFixed(1)}px, mR=${check.marginR.toFixed(1)}px, mT=${check.marginT.toFixed(1)}px, mB=${check.marginB.toFixed(1)}px | lineOverlap=${check.lineOverlap} | globeOverlap=${check.globeOverlap} | globeInside=${check.globeEntirelyInside} | lettersSettled=${!check.hasScaffoldOrOutline && check.lastLineAligned} | validMargins=${check.validMargins}`);
+    results.title26Checks.push({ viewport: vp.name, ...check, pieceOverlaps: pieceOverlapInfo.overlaps, pinOverlaps: pinOverlapInfo.overlaps });
+    console.log(`  ${vp.name.padEnd(10)}: mL=${check.marginL.toFixed(1)}px, mR=${check.marginR.toFixed(1)}px, mT=${check.marginT.toFixed(1)}px, mB=${check.marginB.toFixed(1)}px | pieceOverlaps=${pieceOverlapInfo.overlaps} | pinOverlaps=${pinOverlapInfo.overlaps} | globeInside=${check.globeEntirelyInside} | lettersSettled=${!check.hasScaffoldOrOutline && check.lastLineAligned} | validMargins=${check.validMargins}`);
 
     await p.close();
   }
 
   results.vivo2Checks.f_lettersSettledIn360and390 = lettersSettled360 && lettersSettled390;
   results.vivo2Checks.g_globeEntirelyInside768x1024 = globeFits768;
+  results.vivo3Checks.i_no2026PieceOverlapsIn9Sizes = (totalPieceOverlaps === 0);
+  results.vivo3Checks.j_noVisiblePinLabelsOverlap = (totalPinOverlaps === 0);
 
   await browser.close();
 
@@ -534,12 +719,23 @@ async function run() {
   console.log(`  (e) Menú hamburguesa abre en mobile: ${results.vivo2Checks.e_hamburgerMenuOpensMobile}`);
   console.log(`  (f) Letras 2026 asentadas en 360 y 390: ${results.vivo2Checks.f_lettersSettledIn360and390}`);
   console.log(`  (g) Globo entero en 768x1024: ${results.vivo2Checks.g_globeEntirelyInside768x1024}`);
+  console.log('\nVivo-3 Specific Checks:');
+  console.log(`  (h) Titular 2019 frase exacta y limpia: ${results.vivo3Checks.h_title19TextContentAndInnerTextClean}`);
+  console.log(`  (i) 2026 piezas sin solaparse en 9 tamaños: ${results.vivo3Checks.i_no2026PieceOverlapsIn9Sizes} (total overlaps: ${totalPieceOverlaps})`);
+  console.log(`  (j) Etiquetas de pines sin solaparse: ${results.vivo3Checks.j_noVisiblePinLabelsOverlap} (total overlaps: ${totalPinOverlaps})`);
+  console.log(`  (k) Modo oscuro 2019 contraste >= 4.5: ${results.vivo3Checks.k_darkModeContrastGreaterEqual45}`);
+  console.log(`  (l) En 390x844 barra 2019 una línea y 4 enlaces visibles: ${results.vivo3Checks.l_mobileBarSingleLineAnd4LinksVisible}`);
   console.log(`URLs con HTTP 200: ${results.urlChecks.filter((u) => u.ok).length} / ${results.urlChecks.length}`);
   console.log(`Total screenshots generated: ${results.screenshots.length}`);
   console.log('======================================================\n');
 
   fs.writeFileSync(
     path.join(CAPTURES_DIR_V2, 'results.json'),
+    JSON.stringify(results, null, 2),
+    'utf-8'
+  );
+  fs.writeFileSync(
+    path.join(CAPTURES_DIR_V3, 'results.json'),
     JSON.stringify(results, null, 2),
     'utf-8'
   );
@@ -577,6 +773,22 @@ async function run() {
   if (!results.vivo2Checks.e_hamburgerMenuOpensMobile) throw new Error('Check (e) failed: Hamburger menu did not open');
   if (!results.vivo2Checks.f_lettersSettledIn360and390) throw new Error('Check (f) failed: 2026 title letters not settled in mobile');
   if (!results.vivo2Checks.g_globeEntirelyInside768x1024) throw new Error('Check (g) failed: Globe not entirely inside in 768x1024');
+
+  if (!results.vivo3Checks.h_title19TextContentAndInnerTextClean) {
+    throw new Error('Check (h) failed: 2019 title textContent/innerText is not clean and exact');
+  }
+  if (!results.vivo3Checks.i_no2026PieceOverlapsIn9Sizes) {
+    throw new Error(`Check (i) failed: 2026 pieces overlap in ${totalPieceOverlaps} pairs`);
+  }
+  if (!results.vivo3Checks.j_noVisiblePinLabelsOverlap) {
+    throw new Error(`Check (j) failed: visible pin labels overlap in ${totalPinOverlaps} pairs`);
+  }
+  if (!results.vivo3Checks.k_darkModeContrastGreaterEqual45) {
+    throw new Error('Check (k) failed: some text in 2019 dark mode has contrast < 4.5');
+  }
+  if (!results.vivo3Checks.l_mobileBarSingleLineAnd4LinksVisible) {
+    throw new Error('Check (l) failed: mobile nav bar is not single line or does not show 4 visible links');
+  }
 
   const failedUrls = results.urlChecks.filter((u) => !u.ok);
   if (failedUrls.length > 0) {
