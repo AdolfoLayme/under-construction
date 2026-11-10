@@ -35,7 +35,11 @@ earth96.addEventListener('click', () => (peek.classList.contains('on') ? hidePee
 // ── globo (carga diferida: three.js y la textura solo cuando hace falta) ──
 let globePromise;
 function globe() {
-  globePromise ??= import('./globe.js').then(({ createGlobe }) => createGlobe($('#globe'), { small, reduced }));
+  globePromise ??= import('./globe.js').then(({ createGlobe }) => {
+    const g = createGlobe($('#globe'), { small, reduced });
+    window.__globe = g;
+    return g;
+  });
   return globePromise;
 }
 
@@ -57,6 +61,12 @@ function startCalm() {
   if (h2_19) h2_19.textContent = "It's 2019. One page now fits every screen.";
   $$('.title26 .ch').forEach((c) => {
     c.classList.remove('scaffold', 'outline');
+    c.style.transform = 'none';
+  });
+  const bestWeb = $('#bestWeb');
+  if (bestWeb) bestWeb.style.opacity = '1';
+  $$('.best-card').forEach((c) => {
+    c.style.opacity = '1';
     c.style.transform = 'none';
   });
   setupSourceDrawer();
@@ -406,7 +416,7 @@ function startStory() {
     .to(proxy, { build: 1, duration: 16, ease: 'none', onUpdate: () => {
       const n = chars26.length;
       chars26.forEach((c, i) => {
-        const local = proxy.build * (n + 6) - i;
+        const local = proxy.build * (n + 12) - i;
         c.classList.toggle('scaffold', local < 0);
         c.classList.toggle('outline', local >= 0 && local < 6);
         if (local >= 6 && local < 9) {
@@ -418,6 +428,12 @@ function startStory() {
         }
       });
     } }, 116)
+    .call(() => {
+      chars26.forEach((c) => {
+        c.classList.remove('scaffold', 'outline');
+        gsap.set(c, { y: 0 });
+      });
+    }, null, 132)
     .to('.trans-19-26 .sc-title26', { autoAlpha: 0, duration: 2 }, 121)
     // Restos flotantes
     .fromTo('.r-w95', { scale: 0.3, y: 150, filter: 'blur(16px)', autoAlpha: 0 }, { scale: 1, y: 0, filter: 'blur(2.5px)', autoAlpha: 0.7, duration: 4, ease: 'back.out(1.4)' }, 119)
@@ -433,6 +449,9 @@ function startStory() {
     .fromTo('.r-gif', { y: 30 }, { y: -50, ease: 'none', duration: 22 }, 118)
     // Movimiento leve de cámara (escala 1.04 → 1 de toda la escena 2026)
     .fromTo('.s26', { scale: 1.04 }, { scale: 1.0, duration: 7, ease: 'power2.out' }, 128)
+    // Franja: The best of the Web, still under construction
+    .fromTo('.best-web', { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 3, ease: 'power2.out' }, 127)
+    .fromTo('.best-card', { autoAlpha: 0, y: 40, scale: 0.9 }, { autoAlpha: 1, y: 0, scale: 1, stagger: 0.12, duration: 3, ease: 'back.out(1.4)' }, 128)
     // Cierre
     .to('.trans-19-26', { autoAlpha: 0, duration: 1.5 }, 127)
     .to(tagMesh, { autoAlpha: 0, duration: 1.5 }, 128)
@@ -577,3 +596,96 @@ function setupSourceDrawer() {
     tab.addEventListener('click', () => showEra(tab.dataset.src));
   });
 }
+
+function setup2019Interactions() {
+  const darkToggle19 = $('#darkToggle19');
+  if (darkToggle19) {
+    darkToggle19.addEventListener('click', () => {
+      $('#s19')?.classList.toggle('dark-mode');
+    });
+  }
+
+  const burger19 = $('#burger19');
+  const links19 = $('#links19');
+  if (burger19 && links19) {
+    burger19.addEventListener('click', () => {
+      const isOpen = links19.classList.toggle('open');
+      burger19.classList.toggle('open', isOpen);
+      burger19.setAttribute('aria-expanded', String(isOpen));
+    });
+  }
+}
+
+function setup2026Interactions() {
+  const s26 = $('#s26');
+  const cursorGlow = $('.cursor-glow');
+
+  if (s26 && cursorGlow) {
+    s26.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' || reduced) return;
+      cursorGlow.style.opacity = '1';
+      cursorGlow.style.left = `${e.clientX}px`;
+      cursorGlow.style.top = `${e.clientY}px`;
+
+      // Levantar sutilmente las letras del titular cuando el cursor pasa cerca
+      const titleChars = $$('.title26 .ch');
+      titleChars.forEach((ch) => {
+        const r = ch.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+        if (dist < 110) {
+          const lift = -12 * Math.cos((dist / 110) * (Math.PI / 2));
+          gsap.to(ch, { y: lift, duration: 0.15, overwrite: 'auto' });
+        } else {
+          gsap.to(ch, { y: 0, duration: 0.3, overwrite: 'auto' });
+        }
+      });
+    });
+
+    s26.addEventListener('pointerleave', () => {
+      cursorGlow.style.opacity = '0';
+      $$('.title26 .ch').forEach((ch) => {
+        gsap.to(ch, { y: 0, duration: 0.3, overwrite: 'auto' });
+      });
+    });
+  }
+
+  // Tarjetas magnéticas con inclinación 3D que siguen levemente al cursor
+  $$('.best-card').forEach((card) => {
+    card.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' || reduced) return;
+      const r = card.getBoundingClientRect();
+      const x = e.clientX - (r.left + r.width / 2);
+      const y = e.clientY - (r.top + r.height / 2);
+      const rx = (-y / (r.height / 2)) * 8;
+      const ry = (x / (r.width / 2)) * 10;
+      gsap.to(card, {
+        rotateX: rx,
+        rotateY: ry,
+        x: x * 0.14,
+        y: y * 0.14,
+        duration: 0.25,
+        ease: 'power2.out',
+        transformPerspective: 500,
+        overwrite: 'auto',
+      });
+    });
+    card.addEventListener('pointerleave', () => {
+      gsap.to(card, {
+        rotateX: 0,
+        rotateY: 0,
+        x: 0,
+        y: 0,
+        duration: 0.45,
+        ease: 'power3.out',
+        overwrite: 'auto',
+      });
+    });
+  });
+}
+
+// Inicializar interacciones globales de 2019 y 2026
+setup2019Interactions();
+setup2026Interactions();
+

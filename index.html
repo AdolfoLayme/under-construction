@@ -49,6 +49,7 @@
       <p>You are visitor number <tt class="counter">0004817</tt></p>
       <font size="2">This page is best viewed with Netscape Navigator 3.0 at 800x600.<br>
       <a href="mailto:webmaster@example.com">E-mail me!</a> · Last updated: November 8, 1996</font>
+      <div class="real-page-badge"><a href="https://www.spacejam.com/1996/" target="_blank" rel="noopener">See a real page from 1996 →</a></div>
     </center>
   </div>
   <!-- código en vivo: <FONT> se convierte en CSS letra por letra -->
@@ -105,7 +106,10 @@
       </div>
     </aside>
   </div>
-  <footer class="foot07">UnderConstructr 2.0 beta · You were visitor 0004817. Now you are a <b>user</b>.</footer>
+  <footer class="foot07">
+    <span>UnderConstructr 2.0 beta · You were visitor 0004817. Now you are a <b>user</b>.</span>
+    <span class="real-page-badge"><a href="https://web.archive.org/web/20070601004123/http://www.flickr.com/" target="_blank" rel="noopener">See a real page from 2007 →</a></span>
+  </footer>
   <div class="tag tag-radius" aria-hidden="true"><code><del>&lt;TABLE BORDER=1&gt;</del><br>-webkit-border-radius: 10px;</code><i></i><b></b></div>
 </section>
 
@@ -166,8 +170,21 @@
   <div class="s19-content">
     <header class="nav19">
       <div class="logo19"><i></i>Under Construction</div>
-      <nav class="links19"><a>Product</a><a>About</a><a>Blog</a><a class="cta">Get started</a></nav>
-      <span class="burger" aria-hidden="true"><span></span><span></span><span></span></span>
+      <nav class="links19" id="links19">
+        <a href="https://developer.mozilla.org/en-US/" target="_blank" rel="noopener">Product</a>
+        <a href="https://developer.mozilla.org/en-US/about" target="_blank" rel="noopener">About</a>
+        <a href="https://alistapart.com/article/responsive-web-design/" target="_blank" rel="noopener">Blog</a>
+        <a class="cta" href="https://developer.mozilla.org/en-US/docs/Learn" target="_blank" rel="noopener">Get started</a>
+      </nav>
+      <div class="nav19-actions">
+        <button type="button" class="dark-toggle19" id="darkToggle19" aria-label="Toggle dark mode" title="prefers-color-scheme · 2019">
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span class="toggle-text">prefers-color-scheme · 2019</span>
+        </button>
+        <button type="button" class="burger" id="burger19" aria-label="Toggle mobile menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
     </header>
     <div class="hero19">
       <div class="copy19">
@@ -179,25 +196,35 @@
     </div>
     <div class="cards19">
       <article>
-        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4bdb" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
-        <h3>Flexbox &amp; Grid</h3>
-        <p>Real layout, finally: rows and columns in a few lines of CSS. Grid shipped in every major browser in 2017.</p>
-        <span class="yr">Grid in every major browser · 2017</span>
+        <a class="card-link" href="https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout" target="_blank" rel="noopener">
+          <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4bdb" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+          <h3>Flexbox &amp; Grid</h3>
+          <p>Real layout, finally: rows and columns in a few lines of CSS. Grid shipped in every major browser in 2017.</p>
+          <span class="yr">Grid in every major browser · 2017 ↗</span>
+        </a>
       </article>
       <article>
-        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4bdb" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg></div>
-        <h3>Components</h3>
-        <p>Pages become apps. React (2013) builds the screen from reusable pieces.</p>
-        <span class="yr">React · 2013</span>
+        <a class="card-link" href="https://react.dev/" target="_blank" rel="noopener">
+          <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4bdb" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg></div>
+          <h3>Components</h3>
+          <p>Pages become apps. React (2013) builds the screen from reusable pieces.</p>
+          <span class="yr">React · 2013 ↗</span>
+        </a>
       </article>
       <article>
-        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4bdb" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></div>
-        <h3>Flat &amp; dark</h3>
-        <p>Flat colour, big type, soft shadows, and a dark mode that follows your phone (2019).</p>
-        <span class="yr">prefers-color-scheme · 2019</span>
+        <a class="card-link" href="https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme" target="_blank" rel="noopener">
+          <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4bdb" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></div>
+          <h3>Flat &amp; dark</h3>
+          <p>Flat colour, big type, soft shadows, and a dark mode that follows your phone (2019).</p>
+          <span class="yr">prefers-color-scheme · 2019 ↗</span>
+        </a>
       </article>
     </div>
-    <footer class="foot19"><span>© 2019 Under Construction</span><span>Made with ♥ and a JavaScript framework</span></footer>
+    <footer class="foot19">
+      <span>© 2019 Under Construction</span>
+      <span>Made with ♥ and a JavaScript framework</span>
+      <span class="real-page-badge"><a href="https://web.archive.org/web/20190101000000/https://css-tricks.com/" target="_blank" rel="noopener">See a real page from 2019 →</a></span>
+    </footer>
     <div class="tag tag-grid" aria-hidden="true"><b></b><i></i><code><span class="morph">.cards { display: grid; grid-template-columns: repeat(3, 1fr); }</span></code></div>
   </div>
 </section>
@@ -216,7 +243,16 @@
 <!-- ═════ 2026 ═════ -->
 <section class="scene s26" id="s26" aria-label="2026">
   <div class="halo h-a"></div><div class="halo h-b"></div><div class="grain"></div>
+  <div class="cursor-glow" aria-hidden="true"></div>
   <canvas id="globe" aria-label="3D Earth wrapped in caution tape"></canvas>
+  <div class="globe-pins" id="globePins" aria-label="Web history milestones on the globe"></div>
+  <div class="pin-card" id="pinCard" aria-hidden="true">
+    <button type="button" class="pin-card-close" id="closePinCard" aria-label="Close pin details">×</button>
+    <div class="pin-card-yr" id="pinCardYr">1991</div>
+    <h3 class="pin-card-title" id="pinCardTitle">CERN, Geneva</h3>
+    <p class="pin-card-desc" id="pinCardDesc">The first website</p>
+    <a class="pin-card-link" id="pinCardLink" href="https://info.cern.ch/hypertext/WWW/TheProject.html" target="_blank" rel="noopener">Visit →</a>
+  </div>
   <header class="nav26">
     <div class="mark"><i></i>Under Construction</div>
     <nav class="eras" aria-label="Jump to an era">
@@ -236,6 +272,71 @@
   <img class="relic r-gif" src="/gif/earth.gif" alt="" aria-hidden="true">
   <div class="tag tag-mesh" aria-hidden="true"><code><span class="morph">&lt;img class="hero-img"&gt;</span></code><i></i><b></b></div>
   <div class="tag tag-vt" aria-hidden="true"><code>@view-transition { navigation: auto; }</code><i></i><b></b></div>
+
+  <!-- Franja: The best of the Web, still under construction -->
+  <div class="best-web" id="bestWeb" aria-label="The best of the Web, still under construction">
+    <div class="best-web-head">
+      <span class="best-web-tag">BEST OF THE WEB · STILL UNDER CONSTRUCTION</span>
+    </div>
+    <div class="best-web-grid">
+      <a class="best-card" href="https://developer.mozilla.org/" target="_blank" rel="noopener">
+        <span class="best-card-scaffold" aria-hidden="true"></span>
+        <div class="best-card-top"><span class="best-card-num">01</span><span class="best-card-cat">Docs</span></div>
+        <h4>MDN Web Docs</h4>
+        <p>The open web repository for developers.</p>
+        <span class="best-card-arrow">developer.mozilla.org ↗</span>
+      </a>
+      <a class="best-card" href="https://web.dev/" target="_blank" rel="noopener">
+        <span class="best-card-scaffold" aria-hidden="true"></span>
+        <div class="best-card-top"><span class="best-card-num">02</span><span class="best-card-cat">Guidance</span></div>
+        <h4>web.dev</h4>
+        <p>Core Web Vitals &amp; performance patterns.</p>
+        <span class="best-card-arrow">web.dev ↗</span>
+      </a>
+      <a class="best-card" href="https://caniuse.com/" target="_blank" rel="noopener">
+        <span class="best-card-scaffold" aria-hidden="true"></span>
+        <div class="best-card-top"><span class="best-card-num">03</span><span class="best-card-cat">Compatibility</span></div>
+        <h4>Can I use</h4>
+        <p>Browser support tables for modern web APIs.</p>
+        <span class="best-card-arrow">caniuse.com ↗</span>
+      </a>
+      <a class="best-card" href="https://threejs.org/" target="_blank" rel="noopener">
+        <span class="best-card-scaffold" aria-hidden="true"></span>
+        <div class="best-card-top"><span class="best-card-num">04</span><span class="best-card-cat">3D Engine</span></div>
+        <h4>three.js</h4>
+        <p>WebGL 3D engine powering the interactive Web.</p>
+        <span class="best-card-arrow">threejs.org ↗</span>
+      </a>
+      <a class="best-card" href="https://gsap.com/" target="_blank" rel="noopener">
+        <span class="best-card-scaffold" aria-hidden="true"></span>
+        <div class="best-card-top"><span class="best-card-num">05</span><span class="best-card-cat">Animation</span></div>
+        <h4>GSAP</h4>
+        <p>Ultra high-performance web animations.</p>
+        <span class="best-card-arrow">gsap.com ↗</span>
+      </a>
+      <a class="best-card" href="https://www.awwwards.com/" target="_blank" rel="noopener">
+        <span class="best-card-scaffold" aria-hidden="true"></span>
+        <div class="best-card-top"><span class="best-card-num">06</span><span class="best-card-cat">Showcase</span></div>
+        <h4>Awwwards</h4>
+        <p>Recognizing the world's best digital design.</p>
+        <span class="best-card-arrow">awwwards.com ↗</span>
+      </a>
+      <a class="best-card" href="https://almanac.httparchive.org/" target="_blank" rel="noopener">
+        <span class="best-card-scaffold" aria-hidden="true"></span>
+        <div class="best-card-top"><span class="best-card-num">07</span><span class="best-card-cat">Research</span></div>
+        <h4>The Web Almanac</h4>
+        <p>Annual data report on the state of the web.</p>
+        <span class="best-card-arrow">almanac.httparchive.org ↗</span>
+      </a>
+      <a class="best-card" href="https://web.archive.org/" target="_blank" rel="noopener">
+        <span class="best-card-scaffold" aria-hidden="true"></span>
+        <div class="best-card-top"><span class="best-card-num">08</span><span class="best-card-cat">Archive</span></div>
+        <h4>Internet Archive</h4>
+        <p>Preserving universal access to digital knowledge.</p>
+        <span class="best-card-arrow">web.archive.org ↗</span>
+      </a>
+    </div>
+  </div>
 </section>
 
 <!-- Drawer "View source" -->
