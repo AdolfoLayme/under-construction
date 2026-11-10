@@ -34,9 +34,40 @@ earth96.addEventListener('click', () => (peek.classList.contains('on') ? hidePee
 
 // ── globo (carga diferida: three.js y la textura solo cuando hace falta) ──
 let globePromise;
+
+// 2026-11-09: hueco libre para el globo. Mide el diseño real (offset*, sin transformaciones) y elige
+// el más grande entre "a la derecha del texto" y "debajo del texto". Así el globo crece y no pisa nada.
+function globeSlot(w, h) {
+  if (!root.classList.contains('story')) return { cx: w / 2, cy: h / 2, r: Math.min(w, h) / 2 / 1.25 };
+  const box = (sel) => {
+    const el = $(sel);
+    if (!el || getComputedStyle(el).display === 'none' || !el.offsetWidth) return null;
+    return { l: el.offsetLeft, t: el.offsetTop, r: el.offsetLeft + el.offsetWidth, b: el.offsetTop + el.offsetHeight };
+  };
+  const nav = box('.s26 .nav26'), best = box('#bestWeb');
+  const text = ['.s26 .title26', '.s26 .lede26', '.s26 .cue26', '.s26 .r-w95', '.s26 .r-gif'].map(box).filter(Boolean);
+  const top = (nav ? nav.b : 0) + 12;
+  const bottom = (best ? best.t : h) - 12;
+  const TAPE = 1.2;   // la cinta sobresale 1.2 radios: no puede tocar texto ni salirse arriba/abajo
+  const SIDE = 1.04;  // a los costados de la pantalla solo cuida la Tierra; la cinta puede cortarse
+  const distRect = (x, y, b) => Math.hypot(Math.max(b.l - x, 0, x - b.r), Math.max(b.t - y, 0, y - b.b));
+  let bestC = { cx: w / 2, cy: (top + bottom) / 2, r: 60 };
+  const N = 36;
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) {
+    const x = (w * i) / N, y = top + ((bottom - top) * j) / N;
+    let r = Math.min((y - top) / TAPE, (bottom - y) / TAPE, x / SIDE, (w - x) / SIDE);
+    for (const t of text) r = Math.min(r, (distRect(x, y, t) - 10) / TAPE);
+    // a igual tamaño, preferir la derecha (la lectura va de izquierda a derecha)
+    if (r > bestC.r + 2 || (Math.abs(r - bestC.r) <= 2 && x > bestC.cx)) bestC = { cx: x, cy: y, r };
+  }
+  bestC.r = Math.max(60, bestC.r);
+  return bestC;
+}
+
 function globe() {
   globePromise ??= import('./globe.js').then(({ createGlobe }) => {
-    const g = createGlobe($('#globe'), { small, reduced });
+    const g = createGlobe($('#globe'), { small, reduced, slot: globeSlot });
+    document.fonts?.ready.then(() => g.relayout());
     window.__globe = g;
     return g;
   });
@@ -144,6 +175,7 @@ function startStory() {
   gsap.set(chars19, { autoAlpha: 0 });
   gsap.set(['.s26 .eras', '.s26 .btn-src', '.s26 .rewind', '.s26 .r-w95', '.s26 .r-gif', '.s26 .lede26', '.s26 .cue26'], { autoAlpha: 0 });
   gsap.set(['.trans-07-19', '.trans-19-26'], { autoAlpha: 0 });
+  gsap.set(['.shock26', '.year26'], { autoAlpha: 0 });
   gsap.set('.trans-07-19 .scaffold', { autoAlpha: 0 });
   gsap.set('.trans-19-26 .scaffold', { autoAlpha: 0 });
   gsap.set(['.s19-content', '.trans-07-19-content'], { y: 0 });
@@ -162,7 +194,8 @@ function startStory() {
     h19: 0, p19: 0, grid: 0,
     h26: 0, mesh: 0,
     mask: 0, build: 0,
-    globeSpin: 0
+    globeSpin: 0,
+    entry: 0
   };
 
   const updateMask = () => {
@@ -205,6 +238,20 @@ function startStory() {
     s26.style.webkitMaskPosition = `${posX}px ${posY}px`;
   };
   updateMask();
+
+  // el andamio punteado del globo se arma justo donde va a aparecer la Tierra
+  const placeGlobeScaffold = () => {
+    const { cx, cy, r } = globeSlot(window.innerWidth, window.innerHeight);
+    gsap.set('.trans-19-26 .sc-globe26', { left: cx - r * 1.2, top: cy - r * 1.2, width: r * 2.4, height: r * 2.4, right: 'auto', bottom: 'auto', xPercent: 0, x: 0 });
+    gsap.set('.shock26', { left: cx - r, top: cy - r, width: r * 2, height: r * 2 });
+    // los andamios de las reliquias van donde quedan las reliquias
+    [['.sc-relic1', '.s26 .r-w95'], ['.sc-relic2', '.s26 .r-gif']].forEach(([sc, el]) => {
+      const e = $(el);
+      if (e && e.offsetWidth) gsap.set(`.trans-19-26 ${sc}`, { left: e.offsetLeft - 6, top: e.offsetTop - 6, width: e.offsetWidth + 12, height: e.offsetHeight + 12, right: 'auto', bottom: 'auto' });
+    });
+  };
+  placeGlobeScaffold();
+  document.fonts?.ready.then(placeGlobeScaffold);
 
   const tl = gsap.timeline({ defaults: { ease: 'power2.out', duration: 4 } });
 
@@ -379,11 +426,17 @@ function startStory() {
     .call(() => globe().then((g) => g.start()), null, 102)
     .set(s26, { autoAlpha: 1 }, 103)
     .to(proxy, { mask: 1, duration: 13, ease: 'power2.inOut', onUpdate: updateMask }, 103)
-    .fromTo('#globe', { scale: 0.38, autoAlpha: 0, filter: 'blur(8px)' }, { scale: 1, autoAlpha: 1, filter: 'blur(0px)', duration: 7, ease: 'power2.out' }, 103)
+    .fromTo('#globe', { autoAlpha: 0, filter: 'blur(10px)' }, { autoAlpha: 1, filter: 'blur(0px)', duration: 4, ease: 'power2.out' }, 103)
+    .fromTo(proxy, { entry: 0 }, { entry: 1, duration: 9, ease: 'back.out(1.7)', onUpdate: () => {
+      if (globePromise) globePromise.then((g) => g.setEntry(proxy.entry));
+    } }, 103)
     .fromTo(proxy, { globeSpin: 12.0 }, { globeSpin: 0, duration: 7, ease: 'power3.out', onUpdate: () => {
       if (globePromise) globePromise.then((g) => g.setEntrySpin && g.setEntrySpin(proxy.globeSpin));
     } }, 103)
     .to('.trans-19-26 .sc-globe26', { autoAlpha: 0, duration: 1.5 }, 109.5)
+    // la Tierra cae: dos ondas de choque y el "2026" gigante se levanta detrás
+    .fromTo('.shock26', { scale: 0.9, autoAlpha: 0.9 }, { scale: 2.8, autoAlpha: 0, duration: 4.5, ease: 'power2.out', stagger: 0.9 }, 105.5)
+    .fromTo('.year26', { yPercent: 40, autoAlpha: 0, '--sp': '0.4em' }, { yPercent: 0, autoAlpha: 1, '--sp': '-0.04em', duration: 8, ease: 'power3.out' }, 106)
     .to(s19, { autoAlpha: 0, duration: 2 }, 107)
 
     // 5. Código en vivo (.tag-mesh) morphing letra por letra
@@ -447,6 +500,9 @@ function startStory() {
       const p = self.progress;
       if (p > 0.68) globe().then((g) => { g.setProgress(p); g.start(); });
       else if (globePromise) globePromise.then((g) => g.stop());
+      // 2026 terminada: titular vivo (ola periódica + reacción al cursor)
+      if (p > 0.995 && !root.classList.contains('built26')) startWave26();
+      else if (p < 0.985 && root.classList.contains('built26')) stopWave26();
       // marca la época actual en el riel
       const era = p < 0.15 ? '1996' : p < 0.40 ? '2007' : p < 0.71 ? '2019' : '2026';
       $$('.eras button').forEach((b) => b.classList.toggle('on', b.dataset.era === era));
@@ -455,6 +511,23 @@ function startStory() {
       }
     },
   });
+  let wave26;
+  function startWave26() {
+    root.classList.add('built26');
+    if (reduced) return;
+    wave26?.kill();
+    wave26 = gsap.timeline({ repeat: -1, repeatDelay: 3.5, delay: 0.6 })
+      .to(chars26, { y: -18, '--w': 100, duration: 0.28, ease: 'power2.out', stagger: 0.035 })
+      .to(chars26, { y: 0, '--w': 82, duration: 0.9, ease: 'elastic.out(1, .35)', stagger: 0.035 }, 0.28);
+  }
+  function stopWave26() {
+    root.classList.remove('built26');
+    wave26?.kill();
+    wave26 = null;
+    gsap.set(chars26, { '--w': 82, rotation: 0 });
+  }
+  // para las pruebas: detener la ola y dejar las letras quietas
+  window.__still26 = () => { wave26?.pause(0); gsap.set(chars26, { y: 0, '--w': 82, rotation: 0 }); };
   window.__tl = tl;
   window.__st = st;
 
@@ -464,7 +537,7 @@ function startStory() {
   $$('.eras button').forEach((b) => b.addEventListener('click', () => go(stops[b.dataset.era])));
   $('#rewind').addEventListener('click', () => go(0));
   setupSourceDrawer();
-  window.addEventListener('resize', () => { ScrollTrigger.refresh(); updateMask(); });
+  window.addEventListener('resize', () => { ScrollTrigger.refresh(); updateMask(); placeGlobeScaffold(); });
 }
 
 // ── Source Drawer con código auténtico de cada época ──
@@ -611,28 +684,39 @@ function setup2026Interactions() {
       cursorGlow.style.opacity = '1';
       cursorGlow.style.left = `${e.clientX}px`;
       cursorGlow.style.top = `${e.clientY}px`;
+      gsap.to('.year26', { x: (e.clientX / innerWidth - 0.5) * -60, y: (e.clientY / innerHeight - 0.5) * -40, duration: 1.2, ease: 'power3.out', overwrite: 'auto' });
 
-      // Levantar sutilmente las letras del titular cuando el cursor pasa cerca
-      const titleChars = $$('.title26 .ch');
-      titleChars.forEach((ch) => {
+      if (!root.classList.contains('built26')) return;
+      $$('.title26 .ch').forEach((ch) => {
         const r = ch.getBoundingClientRect();
-        const cx = r.left + r.width / 2;
-        const cy = r.top + r.height / 2;
-        const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
-        if (dist < 110) {
-          const lift = -12 * Math.cos((dist / 110) * (Math.PI / 2));
-          gsap.to(ch, { y: lift, duration: 0.15, overwrite: 'auto' });
-        } else {
-          gsap.to(ch, { y: 0, duration: 0.3, overwrite: 'auto' });
-        }
+        const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+        const k = Math.max(0, 1 - Math.hypot(dx, dy) / 170);
+        const f = k * k * (3 - 2 * k);
+        gsap.to(ch, { '--w': 82 + 18 * f, y: -14 * f, rotation: -dx / 170 * 8 * f, duration: 0.35, ease: 'power3.out', overwrite: 'auto' });
       });
     });
 
     s26.addEventListener('pointerleave', () => {
       cursorGlow.style.opacity = '0';
       $$('.title26 .ch').forEach((ch) => {
-        gsap.to(ch, { y: 0, duration: 0.3, overwrite: 'auto' });
+        gsap.to(ch, { '--w': 82, y: 0, rotation: 0, duration: 0.6, ease: 'elastic.out(1, .45)', overwrite: 'auto' });
       });
+    });
+  }
+
+  // 2026-11-09: franja de tarjetas como carrusel infinito (8 originales + 8 copias)
+  const grid = $('.best-web-grid');
+  if (grid && !reduced) {
+    const rail = document.createElement('div');
+    rail.className = 'best-web-rail';
+    grid.parentNode.insertBefore(rail, grid);
+    rail.appendChild(grid);
+    $$('.best-card', grid).forEach((card) => {
+      const copy = card.cloneNode(true);
+      copy.setAttribute('aria-hidden', 'true');
+      copy.tabIndex = -1;
+      copy.classList.add('best-card-copy');
+      grid.appendChild(copy);
     });
   }
 

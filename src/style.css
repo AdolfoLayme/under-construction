@@ -927,3 +927,27 @@ img { max-width: 100%; }
   .calm .s26 #globe { position: relative; display: block; right: auto; left: 50%; transform: translateX(-50%); width: min(85vw, 360px); height: min(85vw, 360px); margin: 300px auto 40px; }
 }
 @media (prefers-reduced-motion: reduce) { .peek-code::after { animation: none; } }
+
+/* ───────── 2026 vivo (09-nov): globo a lienzo completo, nítido y más grande ───────── */
+/* El lienzo cubre toda la escena; la cámara de three.js corre la Tierra al hueco libre
+   que calcula globeSlot() en main.js. Queda debajo del texto (z 2) y arriba de los halos. */
+.story .s26 #globe { position: absolute; inset: 0; left: 0; top: 0; right: auto; width: 100%; height: 100%; transform: none; }
+/* reliquias: en escritorio bajan a la columna de texto, debajo de "Scroll to rebuild" */
+@media (min-width: 901px) {
+  .s26 .r-w95 { left: clamp(28px, 4vw, 56px); right: auto; top: calc(clamp(375px, 51vh, 550px) + 52px); transform: rotate(-5deg); filter: none; opacity: .95; }
+  .s26 .r-gif { left: calc(clamp(28px, 4vw, 56px) + 178px); right: auto; top: calc(clamp(375px, 51vh, 550px) + 40px); width: 46px; height: 46px; transform: rotate(6deg); }
+}
+/* titular 2026: el ancho de cada letra lo anima JS con --w (eje wdth de Bricolage) */
+.s26 .title26 .ch { font-variation-settings: "opsz" 96, "wdth" var(--w, 82); transform-origin: 50% 100%; }
+/* franja de tarjetas: carrusel infinito con bordes que se desvanecen; se pausa al pasar el mouse */
+.story .best-web-rail { overflow: hidden; padding: 10px 0 6px; margin: -10px 0 -6px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+.story .best-web-grid { display: flex; width: max-content; gap: 12px; padding-right: 12px; overflow: visible; animation: rail26 70s linear infinite; }
+.story .best-web-rail:hover .best-web-grid, .story .best-web-rail:focus-within .best-web-grid { animation-play-state: paused; }
+.story .best-card { flex: none; width: clamp(176px, 15vw, 236px); }
+@keyframes rail26 { to { transform: translateX(-50%); } }
+@media (max-width: 720px) { .story .best-web-grid { animation-duration: 48s; } .story .best-card { width: 168px; } }
+/* "2026" gigante en contorno detrás de todo (encima de los halos, debajo del globo) */
+.s26 .year26 { position: absolute; right: -2vw; bottom: 8vh; z-index: 1; margin: 0; pointer-events: none; font: 800 clamp(160px, 34vw, 560px)/.8 "Bricolage Grotesque Variable", sans-serif; font-variation-settings: "opsz" 96, "wdth" 75; letter-spacing: var(--sp, -0.04em); color: transparent; -webkit-text-stroke: 2px rgba(23, 19, 11, .14); white-space: nowrap; }
+.calm .s26 .year26, .s26 .shock26 { display: none; }
+.story .s26 .shock26 { display: block; position: absolute; z-index: 1; border-radius: 50%; border: 3px solid var(--ink); pointer-events: none; }
+@media (max-width: 720px) { .s26 .year26 { right: auto; left: -4vw; bottom: 22vh; font-size: 58vw; } }

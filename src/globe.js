@@ -3,6 +3,7 @@ import {
   MeshPhongMaterial, ShaderMaterial, BackSide, AdditiveBlending, Group, CanvasTexture, RepeatWrapping,
   CylinderGeometry, MeshStandardMaterial, DoubleSide, AmbientLight, DirectionalLight, Color,
   Vector3, RingGeometry, MeshBasicMaterial, Raycaster, Vector2,
+  CatmullRomCurve3, TubeGeometry,
 } from 'three';
 
 export const WEB_PINS = [
@@ -86,6 +87,43 @@ export const WEB_PINS = [
     lat: 37.45,
     lon: -122.18,
   },
+  // 2026-11-09: el mundo entero, no solo California
+  {
+    id: 'alibaba', year: '1999', city: 'Hangzhou, China',
+    title: 'Alibaba · Trade goes online',
+    desc: 'Jack Ma and 17 co-founders start Alibaba in an apartment, bringing small businesses online.',
+    url: 'https://en.wikipedia.org/wiki/Alibaba_Group', lat: 30.27, lon: 120.15,
+  },
+  {
+    id: 'meli', year: '1999', city: 'Buenos Aires, Argentina',
+    title: 'Mercado Libre · A marketplace for a continent',
+    desc: 'Marcos Galperin launches the online marketplace that grows across Latin America.',
+    url: 'https://en.wikipedia.org/wiki/Mercado_Libre', lat: -34.6, lon: -58.38,
+  },
+  {
+    id: 'skype', year: '2003', city: 'Tallinn, Estonia',
+    title: 'Skype · Free calls over the Internet',
+    desc: 'Estonian engineers build Skype and make voice calls across the world free.',
+    url: 'https://en.wikipedia.org/wiki/Skype', lat: 59.44, lon: 24.75,
+  },
+  {
+    id: 'spotify', year: '2006', city: 'Stockholm, Sweden',
+    title: 'Spotify · Music becomes a stream',
+    desc: 'Daniel Ek and Martin Lorentzon found Spotify; music moves from files to streams.',
+    url: 'https://en.wikipedia.org/wiki/Spotify', lat: 59.33, lon: 18.07,
+  },
+  {
+    id: 'ushahidi', year: '2008', city: 'Nairobi, Kenya',
+    title: 'Ushahidi · Maps made by everyone',
+    desc: 'Kenyan developers build an open-source map that crowdsources reports during a crisis.',
+    url: 'https://en.wikipedia.org/wiki/Ushahidi', lat: -1.29, lon: 36.82,
+  },
+  {
+    id: 'canva', year: '2013', city: 'Sydney, Australia',
+    title: 'Canva · Design in a browser tab',
+    desc: 'Canva launches and puts design tools for everyone inside the browser.',
+    url: 'https://en.wikipedia.org/wiki/Canva', lat: -33.87, lon: 151.21,
+  },
 ];
 
 function latLonToVector3(lat, lon, radius = 1.015) {
@@ -98,9 +136,8 @@ function latLonToVector3(lat, lon, radius = 1.015) {
 }
 
 // Globo de 2026: textura NASA Blue Marble (dominio público) + atmósfera + cinta de obra + pines interactivos.
-export function createGlobe(canvas, { small = false, reduced = false } = {}) {
+export function createGlobe(canvas, { small = false, reduced = false, slot = null } = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, small ? 1.5 : 2));
   const scene = new Scene();
   const camera = new PerspectiveCamera(30, 1, 0.1, 100);
   const BASE_DIST = 6.2;
@@ -121,7 +158,9 @@ export function createGlobe(canvas, { small = false, reduced = false } = {}) {
   const globe = new Group();
   globe.add(earth);
   globe.rotation.set(0.35, -1.2, 0.18);
-  scene.add(globe, atmo);
+  const world = new Group();
+  world.add(globe, atmo);
+  scene.add(world);
 
   // cinta de obra: textura de canvas con rayas y texto, sobre un cilindro abierto inclinado
   const c = document.createElement('canvas');
@@ -142,7 +181,7 @@ export function createGlobe(canvas, { small = false, reduced = false } = {}) {
   document.fonts?.ready.then(() => { paintTape(); tapeTex.needsUpdate = true; render(); });
   const tape = new Mesh(new CylinderGeometry(1.15, 1.15, 0.15, 200, 1, true), new MeshStandardMaterial({ map: tapeTex, side: DoubleSide, roughness: 0.55 }));
   tape.rotation.set(0.42, 0, -0.32);
-  scene.add(tape);
+  world.add(tape);
 
   scene.add(new AmbientLight('#fff1d0', 0.8));
   const sun = new DirectionalLight('#fff4dc', 3.4); sun.position.set(-4, 2.5, 3.5); scene.add(sun);
@@ -171,6 +210,40 @@ export function createGlobe(canvas, { small = false, reduced = false } = {}) {
     pinMeshes.push(pinGroup);
   });
 
+  // ── Arcos de luz: la Web sale del CERN y llega a cada hito ──
+  const ARC_VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
+  const ARC_FS = `uniform float uTime, uDraw, uOff; uniform vec3 uCol, uHot; varying vec2 vUv;
+    void main(){
+      if (vUv.x > uDraw) discard;
+      float d = fract(uTime * .16 + uOff) * 1.3 - vUv.x;
+      float pulse = (d > 0. && d < .22) ? pow(1. - d / .22, 2.5) : 0.;
+      float tip = smoothstep(uDraw - .04, uDraw, vUv.x) * step(uDraw, .999);
+      vec3 c = mix(uCol, uHot, max(pulse, tip));
+      gl_FragColor = vec4(c, .55 + .45 * max(pulse, tip));
+    }`;
+  const arcs = [];
+  const origin = latLonToVector3(WEB_PINS[0].lat, WEB_PINS[0].lon, 1).normalize();
+  WEB_PINS.slice(1).forEach((pin, i) => {
+    const b = latLonToVector3(pin.lat, pin.lon, 1).normalize();
+    const ang = origin.angleTo(b);
+    if (ang < 0.02) return;
+    const pts = [];
+    for (let k = 0; k <= 48; k++) {
+      const t = k / 48;
+      const v = origin.clone().multiplyScalar(Math.sin((1 - t) * ang)).add(b.clone().multiplyScalar(Math.sin(t * ang))).divideScalar(Math.sin(ang));
+      pts.push(v.multiplyScalar(1.01 + Math.sin(Math.PI * t) * (0.03 + ang * 0.1)));
+    }
+    const mat = new ShaderMaterial({
+      transparent: true, depthWrite: false, vertexShader: ARC_VS, fragmentShader: ARC_FS,
+      uniforms: { uTime: { value: 0 }, uDraw: { value: 1 }, uOff: { value: i * 0.173 }, uCol: { value: new Color('#FFF4D2') }, uHot: { value: new Color('#FFC21A') } },
+    });
+    const arc = new Mesh(new TubeGeometry(new CatmullRomCurve3(pts), 96, 0.0042, 6, false), mat);
+    earth.add(arc);
+    arcs.push(mat);
+  });
+  // anillos de los pines: cada uno con su material para latir a destiempo
+  pinMeshes.forEach((pg) => { const ring = pg.children[1]; ring.material = ringMat.clone(); });
+
   // Elementos DOM para pines y tarjeta
   const pinsContainer = document.getElementById('globePins');
   const pinCard = document.getElementById('pinCard');
@@ -181,6 +254,7 @@ export function createGlobe(canvas, { small = false, reduced = false } = {}) {
   const closePinCard = document.getElementById('closePinCard');
 
   let activePinIndex = -1;
+  let rotTarget = null;
   const domPinButtons = [];
 
   if (pinsContainer) {
@@ -206,7 +280,8 @@ export function createGlobe(canvas, { small = false, reduced = false } = {}) {
     if (rotateToFront) {
       // Rotar la Tierra para que el pin seleccionado mire al frente
       const lonRad = (pin.lon * Math.PI) / 180;
-      globe.rotation.y = -lonRad - 0.25;
+      const base = -lonRad - 0.25;
+      rotTarget = base + Math.round((globe.rotation.y - base) / (Math.PI * 2)) * Math.PI * 2;
     }
     if (pinCard && pinCardYr && pinCardTitle && pinCardDesc && pinCardLink) {
       pinCardYr.textContent = pin.year;
@@ -261,7 +336,8 @@ export function createGlobe(canvas, { small = false, reduced = false } = {}) {
 
       if (!isFront) {
         btn.style.display = 'none';
-        if (i === activePinIndex && pinCard) {
+        // 2026-11-09: mientras gira hacia el pin elegido, no cerrar su tarjeta
+        if (i === activePinIndex && pinCard && rotTarget === null) {
           closePin();
         }
         return;
@@ -317,7 +393,8 @@ export function createGlobe(canvas, { small = false, reduced = false } = {}) {
         cand.btn.style.display = 'none';
       } else {
         cand.btn.style.display = 'flex';
-        cand.btn.style.left = `${cand.px}px`;
+        // 2026-11-09: que la etiqueta no se corte en el borde de la pantalla
+        cand.btn.style.left = `${Math.min(window.innerWidth - 34, Math.max(34, cand.px))}px`;
         cand.btn.style.top = `${cand.py}px`;
         cand.btn.classList.toggle('active', cand.isActive);
         placedBoxes.push(box);
@@ -351,7 +428,13 @@ export function createGlobe(canvas, { small = false, reduced = false } = {}) {
   let velocityY = 0;
   let lastTime = 0;
 
+  const nearGlobe = (e) => {
+    const r = canvas.getBoundingClientRect();
+    return Math.hypot(e.clientX - r.left - cur.cx, e.clientY - r.top - cur.cy) < cur.r * 1.35;
+  };
   canvas.addEventListener('pointerdown', (e) => {
+    if (!nearGlobe(e)) return;
+    rotTarget = null;
     isDragging = true;
     lastX = e.clientX;
     lastY = e.clientY;
@@ -408,26 +491,58 @@ export function createGlobe(canvas, { small = false, reduced = false } = {}) {
   };
 
   window.addEventListener('pointerup', stopDrag);
+  let tiltX = 0, tiltY = 0;
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch' || reduced) return;
+    tiltX = (e.clientY / window.innerHeight - 0.5) * 0.22;
+    tiltY = (e.clientX / window.innerWidth - 0.5) * 0.3;
+    if (!isDragging) canvas.style.cursor = nearGlobe(e) ? 'grab' : '';
+  });
   window.addEventListener('pointercancel', stopDrag);
 
   let progress = 0;
   let running = false;
+
+  // 2026-11-09: getBoundingClientRect() medía el lienzo achicado por la animación de entrada
+  // (scale .38) y el búfer quedaba a 205 px estirado a 520 px: globo pixelado. clientWidth no
+  // incluye transformaciones. El lienzo cubre toda la escena y la cámara corre el centro al hueco.
+  const MAX_PIX = small ? 2.4e6 : 4.6e6;
+  let cur = { cx: 0, cy: 0, r: 100 };
   function size() {
-    const r = canvas.getBoundingClientRect();
-    if (!r.width || !r.height) return;
-    renderer.setSize(r.width, r.height, false);
-    const aspect = r.width / r.height;
-    camera.aspect = aspect;
-    const dist = aspect < 1 ? BASE_DIST / Math.max(aspect, 0.45) : BASE_DIST;
-    camera.position.set(0, 0, Math.min(dist, 13));
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    const pr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(MAX_PIX / (w * h)));
+    renderer.setPixelRatio(pr);
+    renderer.setSize(w, h, false);
+    cur = slot ? slot(w, h) : { cx: w / 2, cy: h / 2, r: Math.min(w, h) / 2 / 1.25 };
+    camera.aspect = w / h;
+    // distancia para que la Tierra (radio 1) mida cur.r píxeles de radio
+    const k = (2 * cur.r * Math.tan((camera.fov / 2) * Math.PI / 180)) / h;
+    camera.position.set(0, 0, 1 / Math.sin(Math.atan(k)));
+    camera.setViewOffset(w, h, w / 2 - cur.cx, h / 2 - cur.cy, w, h);
     camera.updateProjectionMatrix();
     updatePins();
   }
+  new ResizeObserver(() => { size(); render(); }).observe(canvas);
 
   function render() { renderer.render(scene, camera); }
 
+  const t0 = performance.now();
   function frame() {
-    if (!isDragging) {
+    const t = (performance.now() - t0) / 1000;
+    arcs.forEach((m) => { m.uniforms.uTime.value = reduced ? 0 : t; });
+    pinMeshes.forEach((pg, i) => {
+      const ph = reduced ? 0.5 : (t * 0.6 + i * 0.37) % 1;
+      const ring = pg.children[1];
+      ring.scale.setScalar(1 + ph * 2.2);
+      ring.material.opacity = 0.8 * (1 - ph);
+    });
+    world.rotation.x += (tiltX - world.rotation.x) * 0.05;
+    world.rotation.y += (tiltY - world.rotation.y) * 0.05;
+    if (rotTarget !== null && !isDragging) {
+      globe.rotation.y += (rotTarget - globe.rotation.y) * 0.1;
+      if (Math.abs(rotTarget - globe.rotation.y) < 0.002) rotTarget = null;
+    } else if (!isDragging) {
       if (!reduced) {
         if (Math.abs(velocityX) > 0.00005) {
           globe.rotation.y += velocityX * 0.06;
@@ -491,5 +606,18 @@ export function createGlobe(canvas, { small = false, reduced = false } = {}) {
     showPin,
     closePin,
     updatePins,
+    // entrada de 2026: k 0→1 (puede pasarse de 1 con back.out) escala el mundo y dibuja los arcos
+    setEntry(k) {
+      world.scale.setScalar(Math.max(0.001, 0.25 + 0.75 * k));
+      arcs.forEach((m, i) => { m.uniforms.uDraw.value = Math.min(1, Math.max(0, (k - 0.55) * 3.2 - i * 0.09)); });
+      updatePins();
+      render();
+    },
+    relayout() { size(); render(); },
+    // círculo de la Tierra en coordenadas de pantalla (para pruebas y para la maqueta)
+    getScreenCircle() {
+      const r = canvas.getBoundingClientRect();
+      return { cx: r.left + cur.cx, cy: r.top + cur.cy, r: cur.r };
+    },
   };
 }

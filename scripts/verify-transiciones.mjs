@@ -330,7 +330,9 @@ async function run() {
   // Test Globe Drag (Check a)
   console.log('Testing Globe manual drag (Check a)...');
   const rotBefore = await pageDesk.evaluate(() => window.__globe?.getRotationY() ?? 0);
-  const globeBox = await pageDesk.locator('#globe').boundingBox();
+  // 2026-11-09: el lienzo cubre toda la escena; se arrastra desde el centro real de la Tierra
+  const gcA = await pageDesk.evaluate(() => window.__globe?.getScreenCircle?.());
+  const globeBox = gcA ? { x: gcA.cx - gcA.r, y: gcA.cy - gcA.r, width: gcA.r * 2, height: gcA.r * 2 } : await pageDesk.locator('#globe').boundingBox();
   if (globeBox) {
     await pageDesk.mouse.move(globeBox.x + globeBox.width / 2, globeBox.y + globeBox.height / 2);
     await pageDesk.mouse.down();
@@ -517,12 +519,16 @@ async function run() {
     await p.click('#upgrade');
     await p.waitForTimeout(500);
     await scrollToProgress(p, 1.0);
+    await p.waitForFunction(() => window.__globe?.getScreenCircle, null, { timeout: 15000 });
+    await p.evaluate(() => window.__still26?.());
+    await p.waitForTimeout(150);
 
     const check = await p.evaluate((dim) => {
       const chars = Array.from(document.querySelectorAll('.s26 .title26 .ch'));
       const lines = Array.from(document.querySelectorAll('.s26 .title26 .line'));
-      const globe = document.querySelector('#globe');
-      const globeRect = globe ? globe.getBoundingClientRect() : null;
+      // 2026-11-09: el lienzo ocupa toda la escena; la Tierra es el círculo que informa el globo
+      const gc = window.__globe?.getScreenCircle?.();
+      const globeRect = gc ? { left: gc.cx - gc.r, right: gc.cx + gc.r, top: gc.cy - gc.r, bottom: gc.cy + gc.r } : null;
 
       let minLeft = Infinity;
       let maxRight = -Infinity;
@@ -551,10 +557,13 @@ async function run() {
 
       // Title - globe overlap check on desktop
       let globeOverlap = false;
-      if (dim.width > 900 && globeRect) {
-        if (maxRight > globeRect.left + 20) {
-          globeOverlap = true;
-        }
+      // 2026-11-09: círculo de la cinta (1.2 radios) contra cada letra
+      if (gc) {
+        chars.forEach((c) => {
+          const r = c.getBoundingClientRect();
+          const dx = Math.max(r.left - gc.cx, 0, gc.cx - r.right), dy = Math.max(r.top - gc.cy, 0, gc.cy - r.bottom);
+          if (Math.hypot(dx, dy) < gc.r * 1.2) globeOverlap = true;
+        });
       }
 
       // Letters settled check: no scaffold or outline classes, transforms aligned
@@ -618,7 +627,8 @@ async function run() {
         lede: getR('.s26 .lede26'),
         cue: getR('.s26 .cue26'),
         bestWeb: getR('#bestWeb'),
-        globe: getR('#globe'),
+        // 2026-11-09: el lienzo cubre la escena; se compara el círculo de la Tierra con cinta aparte
+        // globe: getR('#globe'),
         relicW95: getR('.s26 .r-w95'),
         relicGif: getR('.s26 .r-gif')
       };
@@ -634,6 +644,13 @@ async function run() {
             overlaps++;
             details.push(`${nameA} and ${nameB}`);
           }
+        }
+      }
+      const gc = window.__globe?.getScreenCircle?.();
+      if (gc) {
+        for (const [name, b] of items) {
+          const dx = Math.max(b.left - gc.cx, 0, gc.cx - b.right), dy = Math.max(b.top - gc.cy, 0, gc.cy - b.bottom);
+          if (Math.hypot(dx, dy) < gc.r * 1.2 - 2) { overlaps++; details.push(`globe and ${name}`); }
         }
       }
       return { overlaps, details };
