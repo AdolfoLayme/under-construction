@@ -113,7 +113,7 @@ function startStory() {
   // la página de 1996 queda exactamente donde estaba y desde ahí se reconstruye
   gsap.set(s96in, { y: -scrolled });
 
-  const lenis = new Lenis({ autoRaf: false });
+  const lenis = new Lenis({ autoRaf: false, wheelMultiplier: 0.75, lerp: 0.07 });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -591,12 +591,12 @@ function startStory() {
   });
   gsap.set('.era-chip', { autoAlpha: 0 });
   // ritmo del scroll: unos 15vh por unidad de tiempo (antes ~11). Más largo y más lento.
-  $('.story .track').style.height = `${Math.round(tl.duration() * 15)}vh`;
+  $('.story .track').style.height = `${Math.round(tl.duration() * 30)}vh`;
   const at = (lbl) => tl.labels[lbl] / tl.duration();
   const SHOW = ['1996', '2000', '2004', '2007', '2013', '2019', '2022', '2026'];
 
   const st = ScrollTrigger.create({
-    trigger: '.track', start: 'top top', end: 'bottom bottom', scrub: 0.8, animation: tl,
+    trigger: '.track', start: 'top top', end: 'bottom bottom', scrub: 1.6, animation: tl, // antes scrub 0.8: ahora las animaciones alcanzan al scroll más despacio
     onUpdate: (self) => {
       const p = self.progress;
       if (p > at('globeOn')) globe().then((g) => { g.setProgress(p); g.start(); });
