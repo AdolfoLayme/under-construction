@@ -201,14 +201,42 @@ function startStory() {
     entry: 0
   };
 
+  // ── 10-nov: tinta estilo Susurrus. Un borde que se ondula con ruido mientras crece. ──
+  // Suma de senos con fases que corren con el avance: el contorno cambia de forma al crecer,
+  // como tinta que se abre en el papel. Curva suavizada por puntos medios (cuadráticas).
+  function inkPath(cx, cy, R, p) {
+    const N = 150, ph = p * 7, pts = [];
+    for (let i = 0; i < N; i++) {
+      const t = (i / N) * Math.PI * 2;
+      const n = 0.13 * Math.sin(3 * t + ph * 0.9) + 0.08 * Math.sin(5 * t - ph * 1.4 + 1.3)
+        + 0.045 * Math.sin(9 * t + ph * 2.1 + 2.1) + 0.022 * Math.sin(17 * t - ph * 3.3)
+        + 0.011 * Math.sin(31 * t + ph * 4.7 + 0.7);
+      const r = Math.max(0, R * (1 + n));
+      pts.push([cx + Math.cos(t) * r, cy + Math.sin(t) * r]);
+    }
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    let m = mid(pts[N - 1], pts[0]);
+    let d = `M${m[0].toFixed(1)} ${m[1].toFixed(1)}`;
+    for (let i = 0; i < N; i++) {
+      const q = pts[i], n2 = mid(pts[i], pts[(i + 1) % N]);
+      d += `Q${q[0].toFixed(1)} ${q[1].toFixed(1)} ${n2[0].toFixed(1)} ${n2[1].toFixed(1)}`;
+    }
+    return d + 'Z';
+  }
+  const inkRim = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  inkRim.setAttribute('class', 'ink26');
+  inkRim.setAttribute('aria-hidden', 'true');
+  inkRim.innerHTML = '<path class="ink26-a"/><path class="ink26-b"/>';
+  s26.appendChild(inkRim);
+
   const updateMask = () => {
-    if (proxy.mask >= 1) {
-      s26.style.maskImage = 'none';
-      s26.style.webkitMaskImage = 'none';
+    if (proxy.mask >= 1 || proxy.mask <= 0) {
+      s26.style.maskImage = proxy.mask >= 1 ? 'none' : 'linear-gradient(transparent, transparent)';
+      s26.style.webkitMaskImage = s26.style.maskImage;
+      inkRim.style.opacity = '0';
       return;
     }
-    s26.style.maskImage = MASK;
-    s26.style.webkitMaskImage = MASK;
+    void MASK;
     const isSmall = window.innerWidth <= 720;
     const art = $('.s19 .art19');
     let cx = window.innerWidth * (isSmall ? 0.5 : 0.74);
@@ -232,13 +260,21 @@ function startStory() {
       const pNorm = proxy.mask / 0.28;
       pulse = 1 + 0.32 * Math.sin(pNorm * Math.PI);
     }
-    const size = proxy.mask * maxSize * pulse;
-    const posX = cx - size / 2;
-    const posY = cy - size / 2;
-    s26.style.maskSize = `${size}px ${size}px`;
-    s26.style.webkitMaskSize = `${size}px ${size}px`;
-    s26.style.maskPosition = `${posX}px ${posY}px`;
-    s26.style.webkitMaskPosition = `${posX}px ${posY}px`;
+    void maxSize;
+    // radio que cubre toda la pantalla aun en el valle más hondo del ruido (≈ -0.3)
+    const R = proxy.mask * maxDist * 1.45 * pulse;
+    const d = inkPath(cx, cy, R, proxy.mask);
+    const W = window.innerWidth, H = window.innerHeight;
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}'><path d='${d}'/></svg>`;
+    const url = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    s26.style.maskImage = s26.style.webkitMaskImage = url;
+    s26.style.maskSize = s26.style.webkitMaskSize = '100% 100%';
+    s26.style.maskPosition = s26.style.webkitMaskPosition = '0 0';
+    s26.style.maskRepeat = s26.style.webkitMaskRepeat = 'no-repeat';
+    // borde de tinta: la mitad de adentro del trazo queda visible dentro de la mancha
+    inkRim.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    inkRim.querySelectorAll('path').forEach((pa) => pa.setAttribute('d', d));
+    inkRim.style.opacity = proxy.mask > 0 ? String(Math.min(1, (1 - proxy.mask) * 4)) : '0';
   };
   updateMask();
 

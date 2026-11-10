@@ -1095,3 +1095,9 @@ img { max-width: 100%; }
 
 /* salto en el tiempo entre eras (warp.js): negro = sin efecto gracias a screen */
 .warp { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; z-index: 90; visibility: hidden; }
+
+/* borde de tinta de la mancha que destapa 2026 (estilo Susurrus) */
+.ink26 { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; opacity: 0; overflow: visible; }
+.ink26 path { fill: none; stroke-linejoin: round; }
+.ink26-a { stroke: #17130B; stroke-width: 26px; opacity: .9; }
+.ink26-b { stroke: #5C4534; stroke-width: 9px; opacity: .55; }
