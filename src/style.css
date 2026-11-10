@@ -1092,3 +1092,6 @@ img { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) { .best-card::before { animation: none; opacity: 0; } }
 /* @media (max-width: 600px) { .agent26 span { min-width: 0; } .agent26 { font-size: 10px; } } */
 @media (max-width: 600px) { .agent26 span { display: none; } .agent26 { padding: 3px; } }
+
+/* salto en el tiempo entre eras (warp.js): negro = sin efecto gracias a screen */
+.warp { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; z-index: 90; visibility: hidden; }
