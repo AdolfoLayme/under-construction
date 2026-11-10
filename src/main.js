@@ -53,7 +53,12 @@ function startCalm() {
     const id = { 1996: 's96', 2007: 's07', 2019: 's19', 2026: 's26' }[b.dataset.era];
     document.getElementById(id).scrollIntoView({ behavior: 'auto' });
   }));
-  $$('.title26 .ch').forEach((c) => c.classList.remove('scaffold', 'outline'));
+  const h2_19 = $('.s19 h2');
+  if (h2_19) h2_19.textContent = "It's 2019. One page now fits every screen.";
+  $$('.title26 .ch').forEach((c) => {
+    c.classList.remove('scaffold', 'outline');
+    c.style.transform = 'none';
+  });
   setupSourceDrawer();
 }
 
@@ -105,6 +110,12 @@ function startStory() {
   const P07_TEXT = "Pages stop being brochures. JavaScript fetches data in the background.";
   const P19_TEXT = "More people browse on phones than on computers. Instead of a separate mobile site, one layout stretches and stacks to fit.";
 
+  // SplitText para titular 2019: cada letra entra cayendo y rebotando mientras muta
+  h2_19.textContent = H07_TEXT;
+  const title19 = new SplitText(h2_19, { type: 'chars', charsClass: 'ch19' });
+  const chars19 = title19.chars;
+  chars19.forEach((c) => { c.style.display = 'inline-block'; c.style.willChange = 'transform, opacity'; });
+
   const tagGrid = $('.tag-grid');
   const morphGrid = $('.morph', tagGrid);
   const tagMesh = $('.tag-mesh');
@@ -120,6 +131,7 @@ function startStory() {
   gsap.set([s07, s19, s26], { autoAlpha: 0 });
   gsap.set('.tape', { xPercent: -120 });
   gsap.set(['.s19 .nav19', '.s19 h2', '.s19 .copy19 p', '.s19 .btn19', '.s19 .art19', '.s19 .b1', '.s19 .b2', '.s19 .art19 img', '.s19 article', '.s19 .foot19'], { autoAlpha: 0 });
+  gsap.set(chars19, { autoAlpha: 0 });
   gsap.set(['.s26 .eras', '.s26 .btn-src', '.s26 .rewind', '.s26 .r-w95', '.s26 .r-gif', '.s26 .lede26', '.s26 .cue26'], { autoAlpha: 0 });
   gsap.set(['.trans-07-19', '.trans-19-26'], { autoAlpha: 0 });
   gsap.set('.trans-07-19 .scaffold', { autoAlpha: 0 });
@@ -139,7 +151,8 @@ function startStory() {
     intro: 0, font: 0, phone: 0,
     h19: 0, p19: 0, grid: 0,
     h26: 0, mesh: 0,
-    mask: 0, build: 0
+    mask: 0, build: 0,
+    globeSpin: 0
   };
 
   const updateMask = () => {
@@ -150,9 +163,10 @@ function startStory() {
     }
     s26.style.maskImage = MASK;
     s26.style.webkitMaskImage = MASK;
+    const isSmall = window.innerWidth <= 720;
     const art = $('.s19 .art19');
-    let cx = window.innerWidth * (small ? 0.5 : 0.74);
-    let cy = window.innerHeight * (small ? 0.28 : 0.46);
+    let cx = window.innerWidth * (isSmall ? 0.5 : 0.74);
+    let cy = window.innerHeight * (isSmall ? 0.28 : 0.46);
     if (art) {
       const r = art.getBoundingClientRect();
       if (r.width > 0 && r.height > 0) {
@@ -164,9 +178,15 @@ function startStory() {
       Math.max(cx, window.innerWidth - cx),
       Math.max(cy, window.innerHeight - cy)
     );
-    // blob.svg has minimum inner radius ~0.38 of bounding box
-    const maxSize = (maxDist / 0.38) * 2;
-    const size = proxy.mask * maxSize;
+    // blob.svg has minimum inner radius ~0.33 of bounding box
+    const maxSize = (maxDist / 0.33) * 2;
+    // pulso al nacer: al brotar la mancha de la Tierra hace un salto expansivo elástico
+    let pulse = 1;
+    if (proxy.mask > 0 && proxy.mask < 0.28) {
+      const pNorm = proxy.mask / 0.28;
+      pulse = 1 + 0.32 * Math.sin(pNorm * Math.PI);
+    }
+    const size = proxy.mask * maxSize * pulse;
     const posX = cx - size / 2;
     const posY = cy - size / 2;
     s26.style.maskSize = `${size}px ${size}px`;
@@ -259,16 +279,26 @@ function startStory() {
     // 3. Piezas de 2019 una por una dentro de sus andamios
     .set(s19, { autoAlpha: 1 }, 58.5)
     // nav
-    .fromTo('.s19 .nav19', { y: -30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 2.5 }, 58.5)
+    .fromTo('.s19 .nav19', { y: -260, scale: 0.88, rotation: -3, autoAlpha: 0 }, { y: 0, scale: 1, rotation: 0, autoAlpha: 1, duration: 2.5, ease: 'back.out(1.4)' }, 58.5)
     .to('.trans-07-19 .sc-nav19', { autoAlpha: 0, duration: 0.8 }, 61)
-    // titular morphing
-    .fromTo(h2_19, { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 2 }, 61)
+    // titular morphing letra por letra con SplitText
+    .set(h2_19, { autoAlpha: 1 }, 61)
+    .fromTo(chars19, { y: -160, rotation: (i) => (i % 2 === 0 ? -18 : 18), scale: 0.5, autoAlpha: 0 }, { y: 0, rotation: 0, scale: 1, autoAlpha: 1, stagger: 0.04, duration: 3.5, ease: 'back.out(1.6)' }, 61)
     .to(proxy, { h19: 1, duration: 4.5, ease: 'none', onUpdate: () => {
-      h2_19.textContent = morphText(H07_TEXT, H19_TEXT, proxy.h19);
+      const morphed = morphText(H07_TEXT, H19_TEXT, proxy.h19);
+      for (let i = 0; i < chars19.length; i++) {
+        if (i < morphed.length) {
+          chars19[i].textContent = morphed[i] === ' ' ? '\u00A0' : morphed[i];
+          chars19[i].style.display = 'inline-block';
+        } else {
+          chars19[i].textContent = '';
+          chars19[i].style.display = 'none';
+        }
+      }
     } }, 61)
     .to('.trans-07-19 .sc-title19', { autoAlpha: 0, duration: 0.8 }, 65.5)
     // párrafo morphing
-    .fromTo(p19, { y: 25, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 2 }, 65)
+    .fromTo(p19, { y: 260, scale: 0.88, rotation: 4, autoAlpha: 0 }, { y: 0, scale: 1, rotation: 0, autoAlpha: 1, duration: 2.5, ease: 'back.out(1.3)' }, 65)
     .to(proxy, { p19: 1, duration: 4.5, ease: 'none', onUpdate: () => {
       if (proxy.p19 >= 0.98) {
         p19.innerHTML = p19_original_html;
@@ -278,38 +308,39 @@ function startStory() {
     } }, 65)
     .to('.trans-07-19 .sc-p19', { autoAlpha: 0, duration: 0.8 }, 69.5)
     // botón
-    .fromTo('.s19 .btn19', { scale: 0.75, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 2, ease: 'back.out(1.5)' }, 68.5)
+    .fromTo('.s19 .btn19', { y: 220, scale: 0.45, rotation: -6, autoAlpha: 0 }, { y: 0, scale: 1, rotation: 0, autoAlpha: 1, duration: 2.5, ease: 'back.out(1.7)' }, 68.5)
     .to('.trans-07-19 .sc-btn19', { autoAlpha: 0, duration: 0.8 }, 70.5)
-    // arte (manchas pastel y círculo de la Tierra por separado)
+    // arte (manchas pastel con rebote elástico y círculo de la Tierra)
     .set('.s19 .art19', { autoAlpha: 1 }, 70)
-    .fromTo('.s19 .b1', { scale: 0, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 2, ease: 'back.out(1.4)' }, 70)
-    .fromTo('.s19 .b2', { scale: 0, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 2, ease: 'back.out(1.4)' }, 71.5)
-    .fromTo('.s19 .art19 img', { scale: 0.75, autoAlpha: 0 }, { scale: 1.11, autoAlpha: 1, duration: 3, ease: 'power2.out' }, 72.5)
+    .fromTo('.s19 .b1', { scale: 0, rotation: -40, autoAlpha: 0 }, { scale: 1, rotation: 0, autoAlpha: 1, duration: 2.5, ease: 'elastic.out(1, 0.45)' }, 70)
+    .fromTo('.s19 .b2', { scale: 0, rotation: 40, autoAlpha: 0 }, { scale: 1, rotation: 0, autoAlpha: 1, duration: 2.5, ease: 'elastic.out(1, 0.45)' }, 71.5)
+    .fromTo('.s19 .art19 img', { scale: 0.4, rotation: -25, autoAlpha: 0 }, { scale: 1.11, rotation: 0, autoAlpha: 1, duration: 3.5, ease: 'back.out(1.3)' }, 72.5)
     .to('.trans-07-19 .sc-art19', { autoAlpha: 0, duration: 0.8 }, 75.5)
 
-    // 4. Desplazamiento scrubbeado y colocación de tarjetas (Falla 1)
+    // 4. Desplazamiento scrubbeado y colocación de tarjetas 3D
     .to(['.s19-content', '.trans-07-19-content'], { y: () => (window.innerWidth <= 720 ? -260 : -260), duration: 3, ease: 'power2.inOut' }, 74.5)
     // tarjeta 1
-    .fromTo('.s19 article:nth-child(1)', { x: -35, y: 30, rotation: -6, autoAlpha: 0 }, { x: -25, y: 15, rotation: -5, autoAlpha: 1, duration: 2.5 }, 75)
+    .fromTo('.s19 article:nth-child(1)', { x: -140, y: 160, rotationX: 25, rotationY: -18, rotationZ: -7, scale: 0.82, autoAlpha: 0 }, { x: -25, y: 15, rotationX: 7, rotationY: -5, rotationZ: -5, scale: 1.0, autoAlpha: 1, duration: 2.5, ease: 'back.out(1.4)' }, 75)
     .to('.trans-07-19 .sc-card1', { autoAlpha: 0, duration: 0.8 }, 77.5)
 
     // tarjeta 2
     .to(['.s19-content', '.trans-07-19-content'], { y: () => (window.innerWidth <= 720 ? -520 : -260), duration: 3, ease: 'power2.inOut' }, 77.5)
-    .fromTo('.s19 article:nth-child(2)', { x: 25, y: -25, rotation: 5, autoAlpha: 0 }, { x: 18, y: -12, rotation: 4, autoAlpha: 1, duration: 2.5 }, 78)
+    .fromTo('.s19 article:nth-child(2)', { x: 130, y: -150, rotationX: -20, rotationY: 18, rotationZ: 6, scale: 0.82, autoAlpha: 0 }, { x: 18, y: -12, rotationX: -5, rotationY: 5, rotationZ: 4, scale: 1.0, autoAlpha: 1, duration: 2.5, ease: 'back.out(1.4)' }, 78)
     .to('.trans-07-19 .sc-card2', { autoAlpha: 0, duration: 0.8 }, 80.5)
 
     // tarjeta 3
     .to(['.s19-content', '.trans-07-19-content'], { y: () => (window.innerWidth <= 720 ? -780 : -260), duration: 3, ease: 'power2.inOut' }, 80.5)
-    .fromTo('.s19 article:nth-child(3)', { x: -20, y: 25, rotation: -4, autoAlpha: 0 }, { x: -12, y: 12, rotation: -3, autoAlpha: 1, duration: 2.5 }, 81)
+    .fromTo('.s19 article:nth-child(3)', { x: -110, y: 150, rotationX: 18, rotationY: -14, rotationZ: -5, scale: 0.82, autoAlpha: 0 }, { x: -12, y: 12, rotationX: 4, rotationY: -3, rotationZ: -3, scale: 1.0, autoAlpha: 1, duration: 2.5, ease: 'back.out(1.4)' }, 81)
     .to('.trans-07-19 .sc-card3', { autoAlpha: 0, duration: 0.8 }, 83.5)
 
-    // 5. Código en vivo (.tag-grid) y alineación de tarjetas a la grilla
+    // 5. Código en vivo (.tag-grid) y alineación de tarjetas con golpe a la grilla
     .to(['.s19-content', '.trans-07-19-content'], { y: () => (window.innerWidth <= 720 ? -780 : -260), duration: 1, ease: 'power2.out' }, 83.5)
     .to(tagGrid, { autoAlpha: 1, duration: 1 }, 83.5)
     .to(proxy, { grid: 1, duration: 4.5, ease: 'none', onUpdate: () => {
       morphGrid.textContent = morphText(GRID_FROM, GRID_TO, proxy.grid);
     } }, 84)
-    .to('.s19 article', { x: 0, y: 0, rotation: 0, duration: 3.5, ease: 'power2.out', stagger: 0.2 }, 84.5)
+    .to('.s19 article', { x: 0, y: 0, rotation: 0, rotationX: 0, rotationY: 0, rotationZ: 0, scale: 1.06, duration: 2.5, ease: 'power2.out', stagger: 0.15 }, 84.5)
+    .to('.s19 article', { scale: 1.0, duration: 1.2, ease: 'back.out(2.5)', stagger: 0.1 }, 86.8)
     .fromTo('.s19 .foot19', { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 2 }, 86)
 
     // 6. Cierre de andamios y marca de agua (Falla 3)
@@ -323,7 +354,16 @@ function startStory() {
   // ── 2019 → 2026: Desarme de 2019 y construcción pieza por pieza de 2026 ──
     // 1. Titular muta hacia 2026 antes de desmontar
     .to(proxy, { h26: 1, duration: 5, ease: 'none', onUpdate: () => {
-      h2_19.textContent = morphText(H19_TEXT, H26_TEXT, proxy.h26);
+      const morphed = morphText(H19_TEXT, H26_TEXT, proxy.h26);
+      for (let i = 0; i < chars19.length; i++) {
+        if (i < morphed.length) {
+          chars19[i].textContent = morphed[i] === ' ' ? '\u00A0' : morphed[i];
+          chars19[i].style.display = 'inline-block';
+        } else {
+          chars19[i].textContent = '';
+          chars19[i].style.display = 'none';
+        }
+      }
     } }, 99)
     // 2. Desarme de 2019 pieza por pieza
     .to('.s19 article:nth-child(3)', { y: 70, autoAlpha: 0, duration: 2.5, ease: 'power2.in' }, 101)
@@ -339,11 +379,14 @@ function startStory() {
     .to('.trans-19-26', { autoAlpha: 1, duration: 1.5 }, 101)
     .fromTo('.trans-19-26 .scaffold', { scale: 0.92, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 2.5, stagger: 0.2 }, 101.5)
 
-    // 4. Mancha amarilla y globo 3D como continuación de la Tierra plana de 2019
+    // 4. Mancha amarilla con pulso y globo 3D con giro rápido que frena
     .call(() => globe().then((g) => g.start()), null, 102)
     .set(s26, { autoAlpha: 1 }, 103)
     .to(proxy, { mask: 1, duration: 13, ease: 'power2.inOut', onUpdate: updateMask }, 103)
-    .fromTo('#globe', { scale: 0.72, autoAlpha: 0.4 }, { scale: 1, autoAlpha: 1, duration: 7, ease: 'power1.out' }, 103)
+    .fromTo('#globe', { scale: 0.38, autoAlpha: 0, filter: 'blur(8px)' }, { scale: 1, autoAlpha: 1, filter: 'blur(0px)', duration: 7, ease: 'power2.out' }, 103)
+    .fromTo(proxy, { globeSpin: 12.0 }, { globeSpin: 0, duration: 7, ease: 'power3.out', onUpdate: () => {
+      if (globePromise) globePromise.then((g) => g.setEntrySpin && g.setEntrySpin(proxy.globeSpin));
+    } }, 103)
     .to('.trans-19-26 .sc-globe26', { autoAlpha: 0, duration: 1.5 }, 109.5)
     .to(s19, { autoAlpha: 0, duration: 2 }, 107)
 
@@ -353,34 +396,43 @@ function startStory() {
       morphMesh.textContent = morphText(MESH_FROM, MESH_TO, proxy.mesh);
     } }, 106)
 
-    // 6. Piezas de 2026 entrando una por una
+    // 6. Piezas de 2026 entrando una por una con desenfoque y gran desplazamiento
     // Riel de épocas
-    .fromTo('.s26 .eras', { y: -25, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 3 }, 109)
+    .fromTo('.s26 .eras', { y: -120, filter: 'blur(12px)', autoAlpha: 0 }, { y: 0, filter: 'blur(0px)', autoAlpha: 1, duration: 3.5, ease: 'back.out(1.4)' }, 109)
     .to('.trans-19-26 .sc-nav26', { autoAlpha: 0, duration: 1.5 }, 112.5)
     // Botones View source y Rewind
-    .fromTo(['.s26 .btn-src', '.s26 .rewind'], { y: -20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.3, duration: 2.5 }, 113)
-    // Titular 2026 construcción tipográfica
+    .fromTo(['.s26 .btn-src', '.s26 .rewind'], { y: -90, x: 50, filter: 'blur(12px)', autoAlpha: 0 }, { y: 0, x: 0, filter: 'blur(0px)', autoAlpha: 1, stagger: 0.3, duration: 3, ease: 'back.out(1.4)' }, 113)
+    // Titular 2026 construcción tipográfica con pequeño salto letra a letra al pasar a sólido
     .to(proxy, { build: 1, duration: 16, ease: 'none', onUpdate: () => {
       const n = chars26.length;
       chars26.forEach((c, i) => {
         const local = proxy.build * (n + 6) - i;
         c.classList.toggle('scaffold', local < 0);
         c.classList.toggle('outline', local >= 0 && local < 6);
+        if (local >= 6 && local < 9) {
+          const pJump = (local - 6) / 3;
+          const jumpY = -12 * Math.sin((1 - pJump) * Math.PI / 2);
+          gsap.set(c, { y: jumpY });
+        } else {
+          gsap.set(c, { y: 0 });
+        }
       });
     } }, 116)
     .to('.trans-19-26 .sc-title26', { autoAlpha: 0, duration: 2 }, 121)
     // Restos flotantes
-    .fromTo('.r-w95', { scale: 0.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 0.7, duration: 3.5 }, 119)
-    .fromTo('.r-gif', { scale: 0.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 0.9, duration: 3.5 }, 120.5)
+    .fromTo('.r-w95', { scale: 0.3, y: 150, filter: 'blur(16px)', autoAlpha: 0 }, { scale: 1, y: 0, filter: 'blur(2.5px)', autoAlpha: 0.7, duration: 4, ease: 'back.out(1.4)' }, 119)
+    .fromTo('.r-gif', { scale: 0.3, y: 150, filter: 'blur(16px)', autoAlpha: 0 }, { scale: 1, y: 0, filter: 'blur(0px)', autoAlpha: 0.9, duration: 4, ease: 'back.out(1.4)' }, 120.5)
     .to(['.trans-19-26 .sc-relic1', '.trans-19-26 .sc-relic2'], { autoAlpha: 0, duration: 1.5, stagger: 0.3 }, 123)
     // Lede
-    .fromTo('.s26 .lede26', { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 3 }, 123)
+    .fromTo('.s26 .lede26', { y: 120, filter: 'blur(12px)', autoAlpha: 0 }, { y: 0, filter: 'blur(0px)', autoAlpha: 1, duration: 3.5, ease: 'back.out(1.3)' }, 123)
     .to('.trans-19-26 .sc-lede26', { autoAlpha: 0, duration: 1.5 }, 126.5)
     // Cue
-    .fromTo('.s26 .cue26', { x: 25, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 2.5 }, 126.5)
+    .fromTo('.s26 .cue26', { x: 80, filter: 'blur(12px)', autoAlpha: 0 }, { x: 0, filter: 'blur(0px)', autoAlpha: 1, duration: 3, ease: 'back.out(1.4)' }, 126.5)
     // Parallax continuo en restos
     .fromTo('.r-w95', { y: 60 }, { y: -80, ease: 'none', duration: 22 }, 118)
     .fromTo('.r-gif', { y: 30 }, { y: -50, ease: 'none', duration: 22 }, 118)
+    // Movimiento leve de cámara (escala 1.04 → 1 de toda la escena 2026)
+    .fromTo('.s26', { scale: 1.04 }, { scale: 1.0, duration: 7, ease: 'power2.out' }, 128)
     // Cierre
     .to('.trans-19-26', { autoAlpha: 0, duration: 1.5 }, 127)
     .to(tagMesh, { autoAlpha: 0, duration: 1.5 }, 128)
