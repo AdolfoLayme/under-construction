@@ -85,7 +85,7 @@ function startCalm() {
   $('#s07').scrollIntoView();
   $('#rewind').addEventListener('click', () => window.scrollTo(0, 0));
   $$('.eras button').forEach((b) => b.addEventListener('click', () => {
-    const id = { 1996: 's96', 2007: 's07', 2019: 's19', 2026: 's26' }[b.dataset.era];
+    const id = { 1996: 's96', 2000: 's96', 2004: 's96', 2007: 's07', 2013: 's07', 2019: 's19', 2022: 's19', 2026: 's26' }[b.dataset.era];
     document.getElementById(id).scrollIntoView({ behavior: 'auto' });
   }));
   const h2_19 = $('.s19 h2');
@@ -148,6 +148,7 @@ function startStory() {
   const H07_TEXT = "It's 2007. The Web just learned to talk back.";
   const H19_TEXT = "It's 2019. One page now fits every screen.";
   const H26_TEXT = "Still under construction.";
+  const H22_TEXT = "It's 2022. Everything is frosted glass.";
   const P07_TEXT = "Pages stop being brochures. JavaScript fetches data in the background.";
   const P19_TEXT = "More people browse on phones than on computers. Instead of a separate mobile site, one layout stretches and stacks to fit.";
 
@@ -406,7 +407,7 @@ function startStory() {
     // 1. Titular muta hacia 2026 antes de desmontar
     // 1. Titular muta hacia 2026 antes de desmontar
     .to(proxy, { h26: 1, duration: 5, ease: 'none', onUpdate: () => {
-      h2_19.textContent = morphText(H19_TEXT, H26_TEXT, proxy.h26);
+      h2_19.textContent = morphText(H22_TEXT, H26_TEXT, proxy.h26);
     } }, 99)
     // 2. Desarme de 2019 pieza por pieza
     .to('.s19 article:nth-child(3)', { y: 70, autoAlpha: 0, duration: 2.5, ease: 'power2.in' }, 101)
@@ -494,19 +495,117 @@ function startStory() {
     .to('.tag-vt', { autoAlpha: 0, duration: 1.5 }, 135)
     .to({}, { duration: 6 }, 134);
 
+  // ════ 09-nov: eras nuevas (2000, 2004, 2013, 2022) como REMODELACIONES de la misma página ════
+  // La página de 1996 se rehace como 2000 y 2004; la de 2007 como 2013; la de 2019 como 2022.
+  // Se insertan corriendo la línea de tiempo (shiftChildren) sin tocar las transiciones existentes.
+  // Marcas en tiempos originales: shiftChildren las corre junto con todo lo posterior.
+  [['show2007', 21.3], ['stop2007', 32.7], ['show2019', 56.8], ['fix19a', 90.9], ['stop2019', 95], ['fix19b', 98.9],
+    ['globeOn', 99.5], ['show2026', 100.8], ['stop2026', tl.duration()]].forEach(([n, t]) => tl.addLabel(n, t));
+  tl.addLabel('stop1996', 6.5);
+  // para las pruebas viejas: convierte una fracción del recorrido original (sin eras nuevas) a la de ahora
+  const D0 = tl.duration();
+  window.__mapOld = (p) => {
+    const t = p * D0;
+    const t2 = t + (t >= 15 ? 40 : 0) + (t >= 50 ? 22 : 0) + (t >= 99 ? 22 : 0);
+    return Math.min(1, t2 / tl.duration());
+  };
+  const INTRO_2000 = "It's 2000. The Web survived Y2K and went Flash-crazy: splash intros with a Skip button, scrolling marquees, glowing titles and tables nested inside tables. Everybody wants to be a portal.";
+  const INTRO_2004 = 'It\'s 2004. Style moves out of the HTML and into CSS. Blogs are everywhere, Firefox 1.0 just shipped, and pages proudly wear their "valid XHTML" badges.';
+  const H13 = "It's 2013. Everything goes flat.";
+  const P13 = "iOS 7 drops the gloss: no more shiny buttons, fake leather or reflections. Flat colour, thin type, big photos and lots of white space. Bootstrap gives everyone the same 12-column grid.";
+  const P22 = "Dark mode by default, frosted-glass panels floating over glowing gradients, and variable fonts that stretch to fit. backdrop-filter finally works in every major browser.";
+  const h3_07 = $('.s07 h3'), p07 = $('.s07 .story p');
+  const p07_html = p07.innerHTML;
+  const p07_text = p07.textContent;
+  const mark = document.createElement('div');
+  mark.className = 'remodel-mark';
+  mark.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(mark);
+
+  // Una pieza: aparece su andamio, gira de canto, cambia de época en el medio y vuelve.
+  function remodel(at, dur, rootEl, pieces, cls, label, texts = []) {
+    const els = pieces.flatMap((q) => $$(q)).filter(Boolean);
+    const n = els.length, win = Math.min(0.45, 2.4 / n);
+    const st = { p: 0 };
+    tl.set(mark, { textContent: label }, at)
+      .fromTo(mark, { autoAlpha: 0, scale: 0.92 }, { autoAlpha: 1, scale: 1, duration: 1.5 }, at)
+      .to(mark, { autoAlpha: 0, duration: 1.5 }, at + dur - 1)
+      .fromTo(st, { p: 0 }, { p: 1, duration: dur, ease: 'none', onUpdate: () => {
+        rootEl.classList.toggle(cls, st.p > 0.02);
+        els.forEach((el, i) => {
+          const s0 = n > 1 ? (i / (n - 1)) * (1 - win) : 0;
+          const l = Math.min(1, Math.max(0, (st.p - s0) / win));
+          el.classList.toggle(cls, l >= 0.5);
+          el.classList.toggle('remodeling', l > 0 && l < 1);
+          const k = l < 0.5 ? l * 2 : (1 - l) * 2;
+          gsap.set(el, { rotationX: k * 86, transformPerspective: 900 });
+        });
+        texts.forEach(([el, from, to, html]) => {
+          const q = Math.min(1, Math.max(0, (st.p - 0.15) / 0.55));
+          if (q <= 0 && html) el.innerHTML = html;
+          else el.textContent = morphText(from, to, q);
+        });
+      } }, at);
+  }
+  const P96 = ['.h96', '#earth96', '.s96 img[alt="Under Construction sign"]', '.intro96', '.new96', '.marquee00', '.t96', '.nav96', '.badges04', '.counter'];
+
+  // se insertan de atrás hacia adelante para que cada corrimiento no mueva los puntos anteriores
+  // 2019 → 2022
+  tl.shiftChildren(22, true, 99);
+  remodel(103, 12, s19, ['.s19 .nav19', '.s19 h2', '.s19 .copy19 p', '.s19 .btn19', '.s19 .art19', '.s19 article', '.s19 .foot19'], 'v2022', '2019 → 2022',
+    [[h2_19, H19_TEXT, H22_TEXT], [p19, P19_TEXT, P22, p19_original_html]]);
+  tl.addLabel('show2022', 103).addLabel('stop2022', 117);
+  // 2007 → 2013
+  tl.shiftChildren(22, true, 50);
+  remodel(52, 12, s07, ['.s07 .bar', '.s07 .logo', '.s07 .tabs', '.s07 .box-about', '.s07 .reflect', '.s07 h3', '.s07 .pill', '.s07 .box-feed', '.s07 aside .box', '.s07 .foot07'], 'v2013', '2007 → 2013',
+    [[h3_07, H07_TEXT, H13], [p07, p07_text, P13, p07_html]]);
+  tl.addLabel('show2013', 52).addLabel('stop2013', 66);
+  // 1996 → 2000 → 2004
+  tl.shiftChildren(40, true, 15);
+  tl.to(tagFont, { autoAlpha: 0, duration: 1 }, 15);
+  remodel(16, 12, s96, P96, 'v2000', '1996 → 2000', [[intro, introTo, INTRO_2000]]);
+  remodel(34, 12, s96, P96, 'v2004', '2000 → 2004', [[intro, INTRO_2000, INTRO_2004]]);
+  tl.addLabel('show2000', 16).addLabel('stop2000', 30).addLabel('show2004', 34).addLabel('stop2004', 49);
+
+  // descansos: al terminar cada época, una ficha con lo que la definía
+  const CHIPS = [
+    ['1996', 'HTML 3.2 · Netscape Navigator 3 · 28.8k modem', 'stop1996', 8],
+    ['2000', 'Flash 5 · Internet Explorer 5 · 800×600', 'stop2000', 4],
+    ['2004', 'CSS layouts · Firefox 1.0 · RSS', 'stop2004', 5],
+    ['2007', 'Ajax · jQuery · iPhone', 'stop2007', 3],
+    ['2013', 'Flat design · Bootstrap 3 · iOS 7', 'stop2013', 5],
+    ['2019', 'Responsive · Grid · prefers-color-scheme', 'stop2019', 3],
+    ['2022', 'Glassmorphism · dark mode · backdrop-filter', 'stop2022', 4],
+  ];
+  CHIPS.forEach(([yr, txt, lbl, hold]) => {
+    const chip = document.createElement('div');
+    chip.className = 'era-chip';
+    chip.setAttribute('aria-hidden', 'true');
+    chip.innerHTML = `<b>${yr}</b><span>${txt}</span>`;
+    document.body.appendChild(chip);
+    const t = tl.labels[lbl];
+    tl.fromTo(chip, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 1.5, ease: 'back.out(1.6)' }, Math.max(0, t - 1.5))
+      .to(chip, { autoAlpha: 0, y: -20, duration: 1.2, ease: 'power2.in' }, t + hold);
+  });
+  gsap.set('.era-chip', { autoAlpha: 0 });
+  // ritmo del scroll: unos 15vh por unidad de tiempo (antes ~11). Más largo y más lento.
+  $('.story .track').style.height = `${Math.round(tl.duration() * 15)}vh`;
+  const at = (lbl) => tl.labels[lbl] / tl.duration();
+  const SHOW = ['1996', '2000', '2004', '2007', '2013', '2019', '2022', '2026'];
+
   const st = ScrollTrigger.create({
     trigger: '.track', start: 'top top', end: 'bottom bottom', scrub: 0.8, animation: tl,
     onUpdate: (self) => {
       const p = self.progress;
-      if (p > 0.68) globe().then((g) => { g.setProgress(p); g.start(); });
+      if (p > at('globeOn')) globe().then((g) => { g.setProgress(p); g.start(); });
       else if (globePromise) globePromise.then((g) => g.stop());
       // 2026 terminada: titular vivo (ola periódica + reacción al cursor)
       if (p > 0.995 && !root.classList.contains('built26')) startWave26();
       else if (p < 0.985 && root.classList.contains('built26')) stopWave26();
       // marca la época actual en el riel
-      const era = p < 0.15 ? '1996' : p < 0.40 ? '2007' : p < 0.71 ? '2019' : '2026';
+      const era = SHOW.filter((y) => y === '1996' || p >= at(`show${y}`)).pop();
       $$('.eras button').forEach((b) => b.classList.toggle('on', b.dataset.era === era));
-      if (p >= 0.64 && p <= 0.71) {
+      if (p >= at('fix19a') && p < at('fix19b')) {
         if (h2_19.textContent !== H19_TEXT) h2_19.textContent = H19_TEXT;
       }
     },
@@ -532,7 +631,8 @@ function startStory() {
   window.__st = st;
 
   // riel de épocas y rebobinar
-  const stops = { 1996: 0, 2007: 0.23, 2019: 0.67, 2026: 1 };
+  const stops = Object.fromEntries(SHOW.map((y) => [y, y === '1996' ? 0 : at(`stop${y}`)]));
+  window.__stops = stops;
   const go = (f) => lenis.scrollTo(st.start + (st.end - st.start) * f, { duration: 2.2 });
   $$('.eras button').forEach((b) => b.addEventListener('click', () => go(stops[b.dataset.era])));
   $('#rewind').addEventListener('click', () => go(0));

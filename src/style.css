@@ -4,6 +4,7 @@
 @import "@fontsource/arimo/400.css";
 @import "@fontsource/open-sans/400.css";
 @import "@fontsource/open-sans/700.css";
+@import "@fontsource/open-sans/300.css";
 @import "@fontsource/poppins/600.css";
 @import "@fontsource/poppins/700.css";
 @import "@fontsource-variable/inter/index.css";
@@ -951,3 +952,91 @@ img { max-width: 100%; }
 .calm .s26 .year26, .s26 .shock26 { display: none; }
 .story .s26 .shock26 { display: block; position: absolute; z-index: 1; border-radius: 50%; border: 3px solid var(--ink); pointer-events: none; }
 @media (max-width: 720px) { .s26 .year26 { right: auto; left: -4vw; bottom: 22vh; font-size: 58vw; } }
+
+/* ═════════ 09-nov: eras remodeladas pieza por pieza (2000 y 2004 sobre 1996, 2013 sobre 2007, 2022 sobre 2019) ═════════ */
+/* andamio de la pieza mientras gira */
+.remodeling { outline: 2px dashed #FFC21A; outline-offset: 5px; background-image: repeating-linear-gradient(-45deg, rgba(255,194,26,.18) 0 8px, transparent 8px 16px) !important; }
+.remodel-mark { position: fixed; z-index: 40; left: 50%; top: 50%; translate: -50% -50%; pointer-events: none; opacity: 0; visibility: hidden; white-space: nowrap; font: 800 clamp(48px, 11vw, 180px)/1 "Bricolage Grotesque Variable", sans-serif; font-variation-settings: "wdth" 75; letter-spacing: -.03em; color: transparent; -webkit-text-stroke: 2px rgba(255,194,26,.75); }
+/* ficha de cada época durante los descansos */
+.era-chip { position: fixed; z-index: 45; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 32px); padding: 8px 14px 8px 8px; border-radius: 999px; background: rgba(23,19,11,.86); color: #FFF4D2; font: 500 12px/1.3 "Inter Variable", sans-serif; backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0,0,0,.25); pointer-events: none; }
+.era-chip b { font: 800 13px/1 "Bricolage Grotesque Variable", sans-serif; background: #FFC21A; color: #17130B; padding: 6px 10px; border-radius: 999px; }
+.marquee00, .badges04 { display: none; }
+
+/* ── 2000: portal Y2K, Flash y tablas anidadas ── */
+.s96.v2000 { background-color: #000033; background-image: radial-gradient(1.5px 1.5px at 20% 30%, #fff 50%, transparent 60%), radial-gradient(1px 1px at 70% 80%, #9cf 50%, transparent 60%); background-size: 120px 120px, 90px 90px; color: #CCCCFF; font: 13px/1.45 Arimo, Verdana, sans-serif; transition: background-color .6s, color .6s; }
+.s96.v2000 a { color: #FFCC00; }
+.h96.v2000 { font: 700 44px/1.1 Arimo, Verdana, sans-serif; color: #fff; letter-spacing: -1px; text-shadow: 0 0 6px #39f, 0 0 16px #36c, 3px 3px 0 #003; }
+#earth96.v2000 img { filter: drop-shadow(0 0 12px #39f); }
+.s96 img[alt="Under Construction sign"].v2000 { filter: hue-rotate(190deg) saturate(1.6) drop-shadow(0 0 8px #39f); }
+.intro96.v2000 { background: rgba(0,0,90,.55); border: 1px solid #36f; padding: 10px 12px; font-size: 13px; }
+.new96.v2000 { font-weight: 700; }
+.marquee00.v2000 { display: block; overflow: hidden; white-space: nowrap; background: #000; color: #FFFF00; border: 2px inset #36c; font: 700 13px/26px Arimo, Verdana, sans-serif; margin: 8px 0; }
+.marquee00.v2000 span { display: inline-block; padding-left: 100%; animation: marquee00 16s linear infinite; }
+@keyframes marquee00 { to { transform: translateX(-100%); } }
+.t96.v2000 { border-collapse: separate; border: 3px ridge #69c; background: #000066; }
+.t96.v2000 td { background: #003366 !important; color: #fff; border: 2px outset #69c; }
+.t96.v2000 b { display: block; background: linear-gradient(#69f, #336); padding: 3px 6px; margin: -4px -4px 6px; color: #fff; }
+.nav96.v2000 a { display: inline-block; margin: 2px; padding: 3px 12px; background: linear-gradient(#77f, #335); border: 2px outset #99f; color: #fff; font: 700 11px Arimo, Verdana, sans-serif; text-decoration: none; }
+.counter.v2000 { background: #000; color: #f00; border: 2px inset #666; text-shadow: 0 0 4px #f00; }
+
+/* ── 2004: blog con CSS, columna fija de 760px e insignias de validación ── */
+.s96.v2004 { background: #DFE6EC; color: #333; font: 13px/1.6 Arimo, "Lucida Grande", Verdana, sans-serif; }
+.s96.v2004 .s96-in { max-width: 760px; margin: 0 auto; background: #fff; box-shadow: 0 0 0 1px #C5D0DA, 0 0 30px rgba(40,60,80,.12); min-height: 100vh; padding: 0 20px 20px; }
+.s96.v2004 a { color: #2A5DB0; }
+.h96.v2004 { margin: 0 -20px 16px; padding: 26px 22px; text-align: left; font: 700 30px/1.1 Tinos, Georgia, serif; letter-spacing: -.5px; color: #fff; text-shadow: none; background: linear-gradient(#6E93BC, #355C88); border-bottom: 4px solid #F2A541; }
+#earth96.v2004 img { width: 56px; height: 56px; border: 1px solid #ccc; padding: 3px; background: #fff; }
+.s96 img[alt="Under Construction sign"].v2004 { width: 60px; height: auto; opacity: .85; filter: none; }
+.intro96.v2004 { background: none; border: 0; border-left: 4px solid #F2A541; padding: 4px 0 4px 14px; font: 15px/1.6 Tinos, Georgia, serif; color: #444; }
+.marquee00.v2000.v2004 { display: none; }
+.t96.v2004 { border: 0; background: none; border-collapse: collapse; }
+.t96.v2004 td { background: #fff !important; color: #333; border: 0; border-top: 1px dotted #C5D0DA; padding: 10px 8px; }
+.t96.v2004 b { background: none; color: #355C88; margin: 0 0 6px; padding: 0; font: 700 16px Tinos, Georgia, serif; }
+.badges04.v2004 { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 12px 0; }
+.badges04 span { display: flex; font: 9px/15px Arimo, Verdana, sans-serif; border: 1px solid #999; }
+.badges04 b { background: #555; color: #fff; padding: 0 4px; font-weight: 400; }
+.badges04 span { background: #fff; color: #36c; padding-right: 4px; }
+.badges04 .rss b { background: #F26522; } .badges04 .ff b { background: #E66000; }
+.nav96.v2004 { border-top: 1px solid #C5D0DA; padding-top: 10px; }
+.nav96.v2004 a { display: inline-block; margin: 0 2px; padding: 4px 12px; background: #EEF3F8; border: 1px solid #C5D0DA; color: #2A5DB0; font: 700 12px Arimo, Verdana, sans-serif; text-decoration: none; text-shadow: none; }
+.counter.v2004 { background: #EEF3F8; color: #888; border: 1px solid #C5D0DA; text-shadow: none; }
+
+/* ── 2013: diseño plano (iOS 7, Bootstrap 3, Flat UI) ── */
+.s07.v2013 { background: #ECF0F1; color: #34495E; font: 300 15px/1.7 "Open Sans", sans-serif; }
+.s07 .bar.v2013 { background: #1ABC9C; border: 0; box-shadow: none; }
+.s07 .logo.v2013 { font-weight: 300; text-shadow: none; letter-spacing: 1px; text-transform: lowercase; }
+.s07 .logo.v2013 .beta { background: #E74C3C; border-radius: 0; box-shadow: none; text-shadow: none; }
+.s07 .tabs.v2013 a { background: none; border: 0; border-radius: 0; color: rgba(255,255,255,.8); text-transform: uppercase; letter-spacing: 2px; font: 600 11px "Open Sans", sans-serif; box-shadow: none; text-shadow: none; }
+.s07 .tabs.v2013 a.on { color: #fff; box-shadow: inset 0 -3px #fff; }
+.s07 .box.v2013 { border: 0; border-radius: 0; box-shadow: none; background: #fff; }
+.s07 .box.v2013 h2 { background: none; color: #1ABC9C; text-shadow: none; text-transform: uppercase; letter-spacing: 3px; font: 600 11px "Open Sans", sans-serif; border-bottom: 2px solid #ECF0F1; padding: 14px; }
+.s07 .reflect.v2013 img { border-radius: 50%; border: 0; box-shadow: none; aspect-ratio: 1; object-fit: cover; }
+.s07 .reflect.v2013 img + img { display: none; }
+.s07 h3.v2013 { font: 300 30px/1.2 "Open Sans", sans-serif; color: #2C3E50; letter-spacing: -.5px; }
+.s07 .pill.v2013 { background: none; border: 2px solid #1ABC9C; color: #1ABC9C; border-radius: 3px; box-shadow: none; text-shadow: none; text-transform: uppercase; letter-spacing: 2px; font: 600 12px "Open Sans", sans-serif; }
+.s07 .box-feed.v2013 .av { border-radius: 50%; border: 0; background: #3498DB; }
+.s07 .box-feed.v2013 li:nth-child(2) .av { background: #E67E22; } .s07 .box-feed.v2013 li:nth-child(3) .av { background: #9B59B6; }
+.s07 .box-feed.v2013 b, .s07 .box.v2013 .tags { color: #16A085; }
+.s07 .box.v2013 .badge span:first-child { background: #34495E; } .s07 .box.v2013 .badge span:last-child { background: #1ABC9C; }
+.s07 .foot07.v2013 { color: #95A5A6; letter-spacing: .5px; }
+
+/* ── 2022: modo oscuro, vidrio esmerilado sobre degradados que brillan ── */
+.s19.v2022 { --ink: #F3F1FF; --muted: rgba(243,241,255,.68); --brand: #8B5CF6; --soft: rgba(255,255,255,.05); color: var(--ink); background-color: #0A0A14; background-image: radial-gradient(60vw 60vw at 85% 10%, rgba(139,92,246,.45), transparent 60%), radial-gradient(50vw 50vw at 5% 90%, rgba(0,212,255,.28), transparent 60%), radial-gradient(40vw 40vw at 50% 50%, rgba(255,77,166,.16), transparent 60%); background-repeat: no-repeat; transition: background-color .8s; }
+.s19 .nav19.v2022 { margin: 14px 4vw 0; border: 1px solid rgba(255,255,255,.12); border-radius: 18px; background: rgba(255,255,255,.06); backdrop-filter: blur(18px) saturate(1.4); }
+.s19.v2022 .logo19 i { background: conic-gradient(from 200deg, #8B5CF6, #00D4FF, #FF4DA6, #8B5CF6); }
+.s19.v2022 .links19 a { color: var(--muted); }
+.s19 h2.v2022 { color: transparent; background: linear-gradient(100deg, #fff 20%, #C4B5FD 55%, #67E8F9 90%); -webkit-background-clip: text; background-clip: text; font-family: "Inter Variable", sans-serif; font-weight: 800; letter-spacing: -.045em; }
+.s19 .copy19 p.v2022 { color: var(--muted); }
+.s19 .btn19.v2022 { background: linear-gradient(135deg, #8B5CF6, #00D4FF); border-radius: 999px; box-shadow: 0 0 0 1px rgba(255,255,255,.2) inset, 0 10px 40px rgba(139,92,246,.55); }
+.s19 .art19.v2022 { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(20px); box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+.s19 .art19.v2022 .b1 { background: radial-gradient(circle, #8B5CF6, transparent 70%); filter: blur(18px); }
+.s19 .art19.v2022 .b2 { background: radial-gradient(circle, #00D4FF, transparent 70%); filter: blur(18px); }
+.s19 article.v2022 { background: rgba(255,255,255,.06) !important; border: 1px solid rgba(255,255,255,.12) !important; backdrop-filter: blur(18px) saturate(1.3); box-shadow: 0 20px 60px rgba(0,0,0,.35) !important; color: var(--ink); }
+.s19 article.v2022 h3 { color: var(--ink); } .s19 article.v2022 p { color: var(--muted); }
+.s19 article.v2022 .ic { background: rgba(139,92,246,.22) !important; }
+.s19 .foot19.v2022 { color: var(--muted); border-color: rgba(255,255,255,.1); }
+/* riel de 8 épocas en celular */
+@media (max-width: 720px) { .s26 .eras button { padding: 6px 6px; font-size: 11px; } .era-chip { font-size: 11px; } }
+
+/* 2000: textos chicos del pie legibles sobre el azul noche */
+.s96.v2000 font, .s96.v2000 i { color: #9AA8FF; }
+.s96.v2004 font, .s96.v2004 i { color: #667; }

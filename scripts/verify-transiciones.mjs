@@ -75,9 +75,11 @@ async function run() {
   async function scrollToProgress(page, p) {
     await page.evaluate((progress) => {
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      window.scrollTo(0, maxScroll * progress);
+      // 2026-11-09: el recorrido ahora tiene eras nuevas; las fracciones de estas pruebas son del recorrido viejo
+      const q = window.__mapOld ? window.__mapOld(progress) : progress;
+      window.scrollTo(0, maxScroll * q);
       if (window.__tl) {
-        window.__tl.progress(progress);
+        window.__tl.progress(q);
       }
     }, p);
     await page.waitForTimeout(250);
