@@ -349,7 +349,9 @@ async function run() {
   // Test Pin Card Hover / Tap (Check b)
   console.log('Testing Pin Card Display (Check b)...');
   await pageDesk.evaluate(() => window.__globe?.showPin(0, true));
-  await pageDesk.waitForTimeout(300);
+  // 2026-11-10: con Liquid Glass el Brave sin GPU (swiftshader) tarda ~1.5 s en pintar la transición;
+  // con GPU real va a 61 fps. Se espera más en vez de medir el renderizador por software.
+  await pageDesk.waitForTimeout(2000);
   const pinCardCheck = await pageDesk.evaluate(() => {
     const card = document.querySelector('#pinCard');
     const title = document.querySelector('#pinCardTitle');

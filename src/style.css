@@ -1040,3 +1040,25 @@ img { max-width: 100%; }
 /* 2000: textos chicos del pie legibles sobre el azul noche */
 .s96.v2000 font, .s96.v2000 i { color: #9AA8FF; }
 .s96.v2004 font, .s96.v2004 i { color: #667; }
+
+/* ═════════ 2026 vivo (10-nov): Liquid Glass, rayos X y lente ═════════ */
+/* vidrio: en Chromium JS pone backdrop-filter: url(#lgN) con refracción; en el resto queda este esmerilado */
+.lg { backdrop-filter: blur(10px) saturate(1.5); -webkit-backdrop-filter: blur(10px) saturate(1.5); box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 -1px 0 rgba(255,255,255,.25), inset 0 0 0 1px rgba(255,255,255,.28), 0 8px 24px rgba(23,19,11,.14); }
+.s26 .eras.lg { background: rgba(255,255,255,.16); }
+.s26 .btn-src.lg, .s26 .rewind.lg { background: rgba(255,255,255,.14); }
+.pin-card.lg { background: rgba(23,19,11,.5); }
+.glass-lens { position: absolute; z-index: 13; width: 168px; height: 168px; margin: -84px 0 0 -84px; border-radius: 50%; display: grid; place-items: center; text-align: center; cursor: grab; touch-action: none; user-select: none; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.35), rgba(255,255,255,.04) 45%, rgba(255,255,255,0) 60%); box-shadow: inset 0 2px 1px rgba(255,255,255,.9), inset 0 -3px 6px rgba(255,255,255,.35), inset 0 0 0 1px rgba(255,255,255,.45), 0 18px 40px rgba(23,19,11,.22); opacity: 0; visibility: hidden; transition: opacity .8s, visibility .8s; }
+.glass-lens:active { cursor: grabbing; }
+.glass-lens span { font: 700 10px/1.3 "Bricolage Grotesque Variable", sans-serif; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.65); letter-spacing: .04em; text-transform: uppercase; pointer-events: none; margin-top: 96px; }
+.glass-lens b { font-weight: 800; }
+.built26 .glass-lens { opacity: 1; visibility: visible; }
+/* rayos X: la página de 1996 a pantalla completa, tapada por una máscara que abre el cursor */
+.xray26 { position: absolute; inset: 0; z-index: 14; visibility: hidden; pointer-events: none; background: #C0C0C0; color: #000; font: 16px/1.2 "Times New Roman", Tinos, serif; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.xray-in { max-width: 900px; margin: 0 auto; padding: 18px; text-align: center; }
+.xray-in h1 { font-size: 2em; margin: .5em 0; }
+.xray-in p, .xray-in table { text-align: left; }
+.xray-in u { color: #0000EE; }
+.xray-in tt { background: #000; color: #0f0; padding: 1px 3px; font-family: "Courier New", monospace; }
+.xray-in table { background: #fff; }
+.calm .xray26, .calm .glass-lens { display: none; }
+@media (max-width: 720px) { .glass-lens { width: 116px; height: 116px; margin: -58px 0 0 -58px; } .glass-lens span { font-size: 8px; margin-top: 64px; } }

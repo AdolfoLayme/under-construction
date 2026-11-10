@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import { morphText } from './morph.js';
+import { setupVivo26 } from './vivo26.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -69,6 +70,7 @@ function globe() {
     const g = createGlobe($('#globe'), { small, reduced, slot: globeSlot });
     document.fonts?.ready.then(() => g.relayout());
     window.__globe = g;
+    dispatchEvent(new Event('globe-ready'));
     return g;
   });
   return globePromise;
@@ -857,4 +859,5 @@ function setup2026Interactions() {
 // Inicializar interacciones globales de 2019 y 2026
 setup2019Interactions();
 setup2026Interactions();
+setupVivo26();
 
