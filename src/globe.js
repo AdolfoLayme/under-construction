@@ -47,7 +47,7 @@ export function createGlobe(canvas, { small = false, reduced = false } = {}) {
   tapeTex.wrapS = RepeatWrapping; tapeTex.repeat.set(2, 1); tapeTex.colorSpace = SRGBColorSpace;
   // la fuente variable puede llegar después: repintar cuando esté lista
   document.fonts?.ready.then(() => { paintTape(); tapeTex.needsUpdate = true; render(); });
-  const tape = new Mesh(new CylinderGeometry(1.32, 1.32, 0.17, 200, 1, true), new MeshStandardMaterial({ map: tapeTex, side: DoubleSide, roughness: 0.55 }));
+  const tape = new Mesh(new CylinderGeometry(1.15, 1.15, 0.15, 200, 1, true), new MeshStandardMaterial({ map: tapeTex, side: DoubleSide, roughness: 0.55 }));
   tape.rotation.set(0.42, 0, -0.32);
   scene.add(tape);
 
@@ -72,9 +72,16 @@ export function createGlobe(canvas, { small = false, reduced = false } = {}) {
   size();
   window.addEventListener('resize', () => { size(); render(); });
 
+  let entrySpin = 0;
   return {
     // el scroll también hace girar el globo
     setProgress(p) { const d = p - progress; progress = p; globe.rotation.y += d * 2.4; tapeTex.offset.x -= d * 0.8; },
+    setEntrySpin(spin) {
+      const delta = spin - entrySpin;
+      entrySpin = spin;
+      globe.rotation.y += delta;
+      render();
+    },
     start() { if (running) return; running = true; size(); renderer.setAnimationLoop(frame); },
     stop() { running = false; renderer.setAnimationLoop(null); },
     renderOnce() { size(); render(); },
