@@ -1,4 +1,3 @@
-import { createServer } from 'vite';
 import { chromium } from '/home/adolfo/Proyectos/recallrelay/node_modules/.pnpm/playwright-core@1.64.1/node_modules/playwright-core/index.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,12 +6,7 @@ const CAPTURES_DIR = '/home/adolfo/Proyectos/web/evolucion-web-encargo/capturas-
 fs.mkdirSync(CAPTURES_DIR, { recursive: true });
 
 async function run() {
-  console.log('Starting Vite server programmatically on port 5410...');
-  const server = await createServer({
-    server: { port: 5410, host: '127.0.0.1' }
-  });
-  await server.listen();
-  console.log('Vite server running at http://127.0.0.1:5410/');
+  console.log('Connecting to existing Vite server at http://127.0.0.1:5410/...');
 
   const browser = await chromium.launch({
     executablePath: '/usr/bin/brave',
@@ -32,7 +26,12 @@ async function run() {
     overflowMobile: false,
     count2019: [],
     count2026: [],
-    violations2019in2026: 0,
+    violationsTrans0719in2019_desktop: 0,
+    violationsTrans1926in2026_desktop: 0,
+    violations2019in2026_desktop: 0,
+    violationsTrans0719in2019_mobile: 0,
+    violationsTrans1926in2026_mobile: 0,
+    violations2019in2026_mobile: 0,
     screenshots: []
   };
 
@@ -40,9 +39,42 @@ async function run() {
     await page.evaluate((progress) => {
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
       window.scrollTo(0, maxScroll * progress);
+      if (window.__tl) {
+        window.__tl.progress(progress);
+      }
     }, p);
     await page.waitForTimeout(300);
   }
+
+  async function checkVisibilityLeaks(page, selector) {
+    return await page.evaluate((sel) => {
+      let count = 0;
+      const root = document.querySelector(sel);
+      if (!root) return 0;
+      const rootStyle = window.getComputedStyle(root);
+      if (parseFloat(rootStyle.opacity) === 0 || rootStyle.visibility === 'hidden' || rootStyle.display === 'none') {
+        return 0;
+      }
+      const els = root.querySelectorAll('*');
+      for (const el of els) {
+        const style = window.getComputedStyle(el);
+        if (parseFloat(style.opacity) > 0 && style.visibility !== 'hidden' && style.display !== 'none') {
+          const rect = el.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0 &&
+              rect.bottom > 0 && rect.top < window.innerHeight &&
+              rect.right > 0 && rect.left < window.innerWidth) {
+            count++;
+          }
+        }
+      }
+      return count;
+    }, selector);
+  }
+
+  // 10 captures for 2007 -> 2019
+  const p07_19_steps = [0.35, 0.37, 0.39, 0.42, 0.46, 0.50, 0.54, 0.58, 0.62, 0.67];
+  // 10 captures for 2019 -> 2026
+  const p19_26_steps = [0.71, 0.74, 0.77, 0.80, 0.83, 0.86, 0.89, 0.92, 0.95, 0.98];
 
   // 1. DESKTOP VIEWPORT (1440x900)
   console.log('\n--- 1. Testing Desktop (1440x900) ---');
@@ -65,9 +97,8 @@ async function run() {
   await pageDesk.screenshot({ path: p96_07 });
   results.screenshots.push(p96_07);
 
-  // Transición 2007 -> 2019: 8 Capturas Desktop
-  console.log('Capturing 2007 -> 2019 Desktop (8 shots)...');
-  const p07_19_steps = [0.38, 0.42, 0.46, 0.50, 0.54, 0.58, 0.62, 0.66];
+  // Transición 2007 -> 2019: 10 Capturas Desktop
+  console.log('Capturing 2007 -> 2019 Desktop (10 shots)...');
   for (let i = 0; i < p07_19_steps.length; i++) {
     const p = p07_19_steps[i];
     await scrollToProgress(pageDesk, p);
@@ -78,7 +109,7 @@ async function run() {
 
   // Checkpoint counting for 2019 (6 intermediate points)
   console.log('Measuring settled pieces for 2007 -> 2019 at 6 points...');
-  const checkPoints2019 = [0.43, 0.47, 0.52, 0.57, 0.62, 0.66];
+  const checkPoints2019 = [0.44, 0.47, 0.51, 0.55, 0.58, 0.62];
   for (const cp of checkPoints2019) {
     await scrollToProgress(pageDesk, cp);
     const info = await pageDesk.evaluate(() => {
@@ -104,9 +135,13 @@ async function run() {
     results.count2019.push({ progress: cp, settledCount: info.count, pieces: info.pieces });
   }
 
-  // Transición 2019 -> 2026: 8 Capturas Desktop
-  console.log('Capturing 2019 -> 2026 Desktop (8 shots)...');
-  const p19_26_steps = [0.73, 0.76, 0.79, 0.82, 0.85, 0.88, 0.91, 0.95];
+  // Check for .trans-07-19 leaks at 2019 completion (p = 0.67)
+  console.log('Checking for .trans-07-19 leaks at 2019 completion (Desktop)...');
+  await scrollToProgress(pageDesk, 0.67);
+  results.violationsTrans0719in2019_desktop = await checkVisibilityLeaks(pageDesk, '.trans-07-19');
+
+  // Transición 2019 -> 2026: 10 Capturas Desktop
+  console.log('Capturing 2019 -> 2026 Desktop (10 shots)...');
   for (let i = 0; i < p19_26_steps.length; i++) {
     const p = p19_26_steps[i];
     await scrollToProgress(pageDesk, p);
@@ -117,7 +152,7 @@ async function run() {
 
   // Checkpoint counting for 2026 (6 intermediate points)
   console.log('Measuring settled pieces for 2019 -> 2026 at 6 points...');
-  const checkPoints2026 = [0.74, 0.78, 0.82, 0.85, 0.89, 0.94];
+  const checkPoints2026 = [0.75, 0.78, 0.82, 0.88, 0.91, 0.95];
   for (const cp of checkPoints2026) {
     await scrollToProgress(pageDesk, cp);
     const info = await pageDesk.evaluate(() => {
@@ -143,32 +178,11 @@ async function run() {
     results.count2026.push({ progress: cp, settledCount: info.count, pieces: info.pieces });
   }
 
-  // Verify 2019 elements leak check at p = 1.0 (2026 complete)
-  console.log('Checking for 2019 visibility leaks at 2026 completion...');
+  // Check for .trans-19-26 leaks and #s19 leaks at 2026 completion (p = 1.0)
+  console.log('Checking for .trans-19-26 and 2019 visibility leaks at 2026 completion (Desktop)...');
   await scrollToProgress(pageDesk, 1.0);
-  const violations = await pageDesk.evaluate(() => {
-    let count = 0;
-    const s19 = document.querySelector('#s19');
-    if (!s19) return 0;
-    const s19Style = window.getComputedStyle(s19);
-    if (parseFloat(s19Style.opacity) > 0 && s19Style.visibility !== 'hidden' && s19Style.display !== 'none') {
-      count++;
-    }
-    const els = s19.querySelectorAll('*');
-    for (const el of els) {
-      const style = window.getComputedStyle(el);
-      if (parseFloat(style.opacity) > 0 && style.visibility !== 'hidden' && style.display !== 'none') {
-        const rect = el.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0 &&
-            rect.bottom > 0 && rect.top < window.innerHeight &&
-            rect.right > 0 && rect.left < window.innerWidth) {
-          count++;
-        }
-      }
-    }
-    return count;
-  });
-  results.violations2019in2026 = violations;
+  results.violationsTrans1926in2026_desktop = await checkVisibilityLeaks(pageDesk, '.trans-19-26');
+  results.violations2019in2026_desktop = await checkVisibilityLeaks(pageDesk, '#s19');
 
   const overflowDesk = await pageDesk.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   results.overflowDesktop = overflowDesk;
@@ -189,8 +203,8 @@ async function run() {
   await pageMob.click('#upgrade');
   await pageMob.waitForTimeout(600);
 
-  // Transición 2007 -> 2019: 8 Capturas Mobile
-  console.log('Capturing 2007 -> 2019 Mobile (8 shots)...');
+  // Transición 2007 -> 2019: 10 Capturas Mobile
+  console.log('Capturing 2007 -> 2019 Mobile (10 shots)...');
   for (let i = 0; i < p07_19_steps.length; i++) {
     const p = p07_19_steps[i];
     await scrollToProgress(pageMob, p);
@@ -199,8 +213,13 @@ async function run() {
     results.screenshots.push(shotPath);
   }
 
-  // Transición 2019 -> 2026: 8 Capturas Mobile
-  console.log('Capturing 2019 -> 2026 Mobile (8 shots)...');
+  // Check for .trans-07-19 leaks at 2019 completion (Mobile)
+  console.log('Checking for .trans-07-19 leaks at 2019 completion (Mobile)...');
+  await scrollToProgress(pageMob, 0.67);
+  results.violationsTrans0719in2019_mobile = await checkVisibilityLeaks(pageMob, '.trans-07-19');
+
+  // Transición 2019 -> 2026: 10 Capturas Mobile
+  console.log('Capturing 2019 -> 2026 Mobile (10 shots)...');
   for (let i = 0; i < p19_26_steps.length; i++) {
     const p = p19_26_steps[i];
     await scrollToProgress(pageMob, p);
@@ -209,18 +228,30 @@ async function run() {
     results.screenshots.push(shotPath);
   }
 
+  // Check for .trans-19-26 leaks and #s19 leaks at 2026 completion (Mobile)
+  console.log('Checking for .trans-19-26 and 2019 visibility leaks at 2026 completion (Mobile)...');
+  await scrollToProgress(pageMob, 1.0);
+  results.violationsTrans1926in2026_mobile = await checkVisibilityLeaks(pageMob, '.trans-19-26');
+  results.violations2019in2026_mobile = await checkVisibilityLeaks(pageMob, '#s19');
+
   const overflowMob = await pageMob.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   results.overflowMobile = overflowMob;
   await pageMob.close();
 
   await browser.close();
-  await server.close();
+
+  results.consoleErrors = errors.length;
 
   console.log('\n================ VERIFICATION SUMMARY ================');
   console.log(`Console Errors: ${results.consoleErrors}`);
   console.log(`Desktop Overflow: ${results.overflowDesktop}`);
   console.log(`Mobile Overflow: ${results.overflowMobile}`);
-  console.log(`2019 Violations in 2026: ${results.violations2019in2026}`);
+  console.log(`Trans-07-19 Leaks in 2019 (Desktop): ${results.violationsTrans0719in2019_desktop}`);
+  console.log(`Trans-07-19 Leaks in 2019 (Mobile): ${results.violationsTrans0719in2019_mobile}`);
+  console.log(`Trans-19-26 Leaks in 2026 (Desktop): ${results.violationsTrans1926in2026_desktop}`);
+  console.log(`Trans-19-26 Leaks in 2026 (Mobile): ${results.violationsTrans1926in2026_mobile}`);
+  console.log(`2019 Leaks in 2026 (Desktop): ${results.violations2019in2026_desktop}`);
+  console.log(`2019 Leaks in 2026 (Mobile): ${results.violations2019in2026_mobile}`);
   console.log('Settled pieces 2007 -> 2019:');
   results.count2019.forEach((c) => console.log(`  p=${c.progress}: ${c.settledCount} pieces (${c.pieces.join(', ')})`));
   console.log('Settled pieces 2019 -> 2026:');
@@ -234,10 +265,18 @@ async function run() {
     'utf-8'
   );
 
-  if (results.consoleErrors > 0) throw new Error(`Found ${results.consoleErrors} console errors!`);
+  if (results.consoleErrors > 0) throw new Error(`Found ${results.consoleErrors} console errors: ${errors.join('; ')}`);
   if (results.overflowDesktop) throw new Error('Desktop horizontal overflow detected!');
   if (results.overflowMobile) throw new Error('Mobile horizontal overflow detected!');
-  if (results.violations2019in2026 > 0) throw new Error(`Found ${results.violations2019in2026} leaking 2019 elements in 2026!`);
+  if (results.violationsTrans0719in2019_desktop > 0 || results.violationsTrans0719in2019_mobile > 0) {
+    throw new Error('Found leaking .trans-07-19 elements when 2019 is complete!');
+  }
+  if (results.violationsTrans1926in2026_desktop > 0 || results.violationsTrans1926in2026_mobile > 0) {
+    throw new Error('Found leaking .trans-19-26 elements when 2026 is complete!');
+  }
+  if (results.violations2019in2026_desktop > 0 || results.violations2019in2026_mobile > 0) {
+    throw new Error('Found leaking 2019 elements when 2026 is complete!');
+  }
 }
 
 run().catch((err) => {

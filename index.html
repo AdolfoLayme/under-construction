@@ -143,59 +143,63 @@
 <!-- Transición 2007 → 2019: andamios pieza por pieza -->
 <div class="trans-07-19" aria-hidden="true">
   <div class="yr-watermark">2007 → 2019</div>
-  <div class="scaffold sc-nav19"><small>header · nav</small></div>
-  <div class="hero19-scaffold">
-    <div class="copy19-scaffold">
-      <div class="scaffold sc-title19"><small>headline</small></div>
-      <div class="scaffold sc-p19"><small>body · responsive</small></div>
-      <div class="scaffold sc-btn19"><small>button</small></div>
+  <div class="trans-07-19-content">
+    <div class="scaffold sc-nav19"><small>header · nav</small></div>
+    <div class="hero19-scaffold">
+      <div class="copy19-scaffold">
+        <div class="scaffold sc-title19"><small>headline</small></div>
+        <div class="scaffold sc-p19"><small>body · responsive</small></div>
+        <div class="scaffold sc-btn19"><small>button</small></div>
+      </div>
+      <div class="scaffold sc-art19"><small>earth · pastel blobs</small></div>
     </div>
-    <div class="scaffold sc-art19"><small>earth · pastel blobs</small></div>
-  </div>
-  <div class="cards19-scaffold">
-    <div class="scaffold sc-card1"><small>card 1 · flexbox &amp; grid</small></div>
-    <div class="scaffold sc-card2"><small>card 2 · components</small></div>
-    <div class="scaffold sc-card3"><small>card 3 · flat &amp; dark</small></div>
+    <div class="cards19-scaffold">
+      <div class="scaffold sc-card1"><small>card 1 · flexbox &amp; grid</small></div>
+      <div class="scaffold sc-card2"><small>card 2 · components</small></div>
+      <div class="scaffold sc-card3"><small>card 3 · flat &amp; dark</small></div>
+    </div>
   </div>
 </div>
 
 <!-- ═════ 2019 ═════ -->
 <section class="scene s19" id="s19" aria-label="2019">
-  <header class="nav19">
-    <div class="logo19"><i></i>Under Construction</div>
-    <nav class="links19"><a>Product</a><a>About</a><a>Blog</a><a class="cta">Get started</a></nav>
-    <span class="burger" aria-hidden="true"><span></span><span></span><span></span></span>
-  </header>
-  <div class="hero19">
-    <div class="copy19">
-      <h2>It's 2019. One page now fits every screen.</h2>
-      <p>More people browse on phones than on computers. Instead of a separate mobile site, one layout stretches and stacks to fit. Ethan Marcotte named it <b>responsive web design</b> in 2010; by now it's simply how the Web is built.</p>
-      <span class="btn19">Keep scrolling</span>
+  <div class="s19-content">
+    <header class="nav19">
+      <div class="logo19"><i></i>Under Construction</div>
+      <nav class="links19"><a>Product</a><a>About</a><a>Blog</a><a class="cta">Get started</a></nav>
+      <span class="burger" aria-hidden="true"><span></span><span></span><span></span></span>
+    </header>
+    <div class="hero19">
+      <div class="copy19">
+        <h2>It's 2019. One page now fits every screen.</h2>
+        <p>More people browse on phones than on computers. Instead of a separate mobile site, one layout stretches and stacks to fit. Ethan Marcotte named it <b>responsive web design</b> in 2010; by now it's simply how the Web is built.</p>
+        <span class="btn19">Keep scrolling</span>
+      </div>
+      <div class="art19"><span class="blob b1"></span><span class="blob b2"></span><img src="/textures/earth-photo.jpg" alt="The Earth"></div>
     </div>
-    <div class="art19"><span class="blob b1"></span><span class="blob b2"></span><img src="/textures/earth-photo.jpg" alt="The Earth"></div>
+    <div class="cards19">
+      <article>
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4bdb" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+        <h3>Flexbox &amp; Grid</h3>
+        <p>Real layout, finally: rows and columns in a few lines of CSS. Grid shipped in every major browser in 2017.</p>
+        <span class="yr">Grid in every major browser · 2017</span>
+      </article>
+      <article>
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4bdb" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg></div>
+        <h3>Components</h3>
+        <p>Pages become apps. React (2013) builds the screen from reusable pieces.</p>
+        <span class="yr">React · 2013</span>
+      </article>
+      <article>
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4bdb" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></div>
+        <h3>Flat &amp; dark</h3>
+        <p>Flat colour, big type, soft shadows, and a dark mode that follows your phone (2019).</p>
+        <span class="yr">prefers-color-scheme · 2019</span>
+      </article>
+    </div>
+    <footer class="foot19"><span>© 2019 Under Construction</span><span>Made with ♥ and a JavaScript framework</span></footer>
+    <div class="tag tag-grid" aria-hidden="true"><b></b><i></i><code><span class="morph">.cards { display: grid; grid-template-columns: repeat(3, 1fr); }</span></code></div>
   </div>
-  <div class="cards19">
-    <article>
-      <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4bdb" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
-      <h3>Flexbox &amp; Grid</h3>
-      <p>Real layout, finally: rows and columns in a few lines of CSS. Grid shipped in every major browser in 2017.</p>
-      <span class="yr">Grid in every major browser · 2017</span>
-    </article>
-    <article>
-      <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4bdb" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg></div>
-      <h3>Components</h3>
-      <p>Pages become apps. React (2013) builds the screen from reusable pieces.</p>
-      <span class="yr">React · 2013</span>
-    </article>
-    <article>
-      <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b4bdb" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></div>
-      <h3>Flat &amp; dark</h3>
-      <p>Flat colour, big type, soft shadows, and a dark mode that follows your phone (2019).</p>
-      <span class="yr">prefers-color-scheme · 2019</span>
-    </article>
-  </div>
-  <footer class="foot19"><span>© 2019 Under Construction</span><span>Made with ♥ and a JavaScript framework</span></footer>
-  <div class="tag tag-grid" aria-hidden="true"><b></b><i></i><code><span class="morph">.cards { display: grid; grid-template-columns: repeat(3, 1fr); }</span></code></div>
 </section>
 
 <!-- Transición 2019 → 2026: andamios pieza por pieza -->
