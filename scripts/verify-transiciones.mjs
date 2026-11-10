@@ -6,9 +6,11 @@ import { execSync } from 'node:child_process';
 const CAPTURES_DIR_V1 = '/home/adolfo/Proyectos/web/evolucion-web-encargo/capturas-vivo';
 const CAPTURES_DIR_V2 = '/home/adolfo/Proyectos/web/evolucion-web-encargo/capturas-vivo-2';
 const CAPTURES_DIR_V3 = '/home/adolfo/Proyectos/web/evolucion-web-encargo/capturas-vivo-3';
+const CAPTURES_DIR_V4 = '/home/adolfo/Proyectos/web/evolucion-web-encargo/capturas-vivo-4';
 fs.mkdirSync(CAPTURES_DIR_V1, { recursive: true });
 fs.mkdirSync(CAPTURES_DIR_V2, { recursive: true });
 fs.mkdirSync(CAPTURES_DIR_V3, { recursive: true });
+fs.mkdirSync(CAPTURES_DIR_V4, { recursive: true });
 
 const VIEWPORTS = [
   { width: 360, height: 740, name: '360x740' },
@@ -175,9 +177,11 @@ async function run() {
   await scrollToProgress(pageDesk, 0.67);
   const shot2019LightV2 = path.join(CAPTURES_DIR_V2, '2019-claro.png');
   const shot2019LightV3 = path.join(CAPTURES_DIR_V3, '2019-claro.png');
+  const shot2019LightV4 = path.join(CAPTURES_DIR_V4, '2019-claro.png');
   await pageDesk.screenshot({ path: shot2019LightV2 });
   await pageDesk.screenshot({ path: shot2019LightV3 });
-  results.screenshots.push(shot2019LightV2, shot2019LightV3);
+  await pageDesk.screenshot({ path: shot2019LightV4 });
+  results.screenshots.push(shot2019LightV2, shot2019LightV3, shot2019LightV4);
 
   // Check (h): Con 2019 completa, el textContent del titular es exactamente la frase final y su innerText no tiene espacios dobles ni cortes dentro de palabras
   const title19Info = await pageDesk.evaluate(() => {
@@ -206,9 +210,11 @@ async function run() {
 
   const shot2019DarkV2 = path.join(CAPTURES_DIR_V2, '2019-oscuro.png');
   const shot2019DarkV3 = path.join(CAPTURES_DIR_V3, '2019-oscuro.png');
+  const shot2019DarkV4 = path.join(CAPTURES_DIR_V4, '2019-oscuro.png');
   await pageDesk.screenshot({ path: shot2019DarkV2 });
   await pageDesk.screenshot({ path: shot2019DarkV3 });
-  results.screenshots.push(shot2019DarkV2, shot2019DarkV3);
+  await pageDesk.screenshot({ path: shot2019DarkV4 });
+  results.screenshots.push(shot2019DarkV2, shot2019DarkV3, shot2019DarkV4);
 
   results.vivo2Checks.d_darkModeTogglesBackground = (bgLight !== bgDark) && isDarkModeClass;
   console.log(`  (d) Dark mode toggle: Light=${bgLight} -> Dark=${bgDark} | Pass=${results.vivo2Checks.d_darkModeTogglesBackground}`);
@@ -352,22 +358,27 @@ async function run() {
 
   const shotPinCardV2 = path.join(CAPTURES_DIR_V2, 'pin-card-abierta.png');
   const shotPinCardV3 = path.join(CAPTURES_DIR_V3, 'pin-card-abierta.png');
+  const shotPinCardV4 = path.join(CAPTURES_DIR_V4, 'pin-card-abierta.png');
   await pageDesk.screenshot({ path: shotPinCardV2 });
   await pageDesk.screenshot({ path: shotPinCardV3 });
-  results.screenshots.push(shotPinCardV2, shotPinCardV3);
+  await pageDesk.screenshot({ path: shotPinCardV4 });
+  results.screenshots.push(shotPinCardV2, shotPinCardV3, shotPinCardV4);
 
   // Capture Best of Web strip
   const shotFranjaV2 = path.join(CAPTURES_DIR_V2, 'franja-enlaces.png');
   const shotFranjaV3 = path.join(CAPTURES_DIR_V3, 'franja-enlaces.png');
+  const shotFranjaV4 = path.join(CAPTURES_DIR_V4, 'franja-enlaces.png');
   const bestWebEl = await pageDesk.$('#bestWeb');
   if (bestWebEl) {
     await bestWebEl.screenshot({ path: shotFranjaV2 });
     await bestWebEl.screenshot({ path: shotFranjaV3 });
+    await bestWebEl.screenshot({ path: shotFranjaV4 });
   } else {
     await pageDesk.screenshot({ path: shotFranjaV2 });
     await pageDesk.screenshot({ path: shotFranjaV3 });
+    await pageDesk.screenshot({ path: shotFranjaV4 });
   }
-  results.screenshots.push(shotFranjaV2, shotFranjaV3);
+  results.screenshots.push(shotFranjaV2, shotFranjaV3, shotFranjaV4);
 
   // Check all new links (Check c)
   console.log('Testing all new links have valid href, target=_blank, and rel=noopener (Check c)...');
@@ -420,9 +431,11 @@ async function run() {
 
   const shotMenuMobileV2 = path.join(CAPTURES_DIR_V2, '2019-menu-mobile.png');
   const shotMenuMobileV3 = path.join(CAPTURES_DIR_V3, '2019-menu-mobile.png');
+  const shotMenuMobileV4 = path.join(CAPTURES_DIR_V4, '2019-menu-mobile.png');
   await pageMob.screenshot({ path: shotMenuMobileV2 });
   await pageMob.screenshot({ path: shotMenuMobileV3 });
-  results.screenshots.push(shotMenuMobileV2, shotMenuMobileV3);
+  await pageMob.screenshot({ path: shotMenuMobileV4 });
+  results.screenshots.push(shotMenuMobileV2, shotMenuMobileV3, shotMenuMobileV4);
 
   // Check (l): En 390x844 la barra de 2019 mide una sola línea de alto y el menú abierto muestra 4 enlaces visibles
   const mobNavCheck = await pageMob.evaluate(() => {
@@ -587,7 +600,7 @@ async function run() {
       };
     }, vp);
 
-    // Check (i): En 2026, ningún par de piezas (.title26, el párrafo .lede26, .cue26, la franja #bestWeb y el canvas #globe) se solapa
+    // Check (i): En 2026, ningún par de piezas (cabecera mark, botones actions, barra eras, titular .title26, el párrafo .lede26, .cue26, la franja #bestWeb, el canvas #globe, y cada .relic visible) se solapa
     const pieceOverlapInfo = await p.evaluate(() => {
       const getR = (sel) => {
         const el = document.querySelector(sel);
@@ -598,11 +611,16 @@ async function run() {
         return { sel, left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom), width: Math.round(r.width), height: Math.round(r.height), visible };
       };
       const pieces = {
+        mark: getR('.s26 .mark'),
+        actions: getR('.s26 .nav26-actions'),
+        eras: getR('.s26 .eras'),
         title: getR('.s26 .title26'),
         lede: getR('.s26 .lede26'),
         cue: getR('.s26 .cue26'),
         bestWeb: getR('#bestWeb'),
-        globe: getR('#globe')
+        globe: getR('#globe'),
+        relicW95: getR('.s26 .r-w95'),
+        relicGif: getR('.s26 .r-gif')
       };
       const items = Object.entries(pieces).filter(([k, v]) => v && v.visible);
       let overlaps = 0;
@@ -663,6 +681,11 @@ async function run() {
     const shotPathV3 = path.join(CAPTURES_DIR_V3, `final-2026-${vp.name}.png`);
     await p.screenshot({ path: shotPathV3 });
     results.screenshots.push(shotPathV3);
+
+    // V4 capturas requeridas
+    const shotPathV4 = path.join(CAPTURES_DIR_V4, `final-2026-${vp.name}.png`);
+    await p.screenshot({ path: shotPathV4 });
+    results.screenshots.push(shotPathV4);
 
     if (vp.name === '360x740') lettersSettled360 = !check.hasScaffoldOrOutline && check.lastLineAligned;
     if (vp.name === '390x844') lettersSettled390 = !check.hasScaffoldOrOutline && check.lastLineAligned;
@@ -736,6 +759,11 @@ async function run() {
   );
   fs.writeFileSync(
     path.join(CAPTURES_DIR_V3, 'results.json'),
+    JSON.stringify(results, null, 2),
+    'utf-8'
+  );
+  fs.writeFileSync(
+    path.join(CAPTURES_DIR_V4, 'results.json'),
     JSON.stringify(results, null, 2),
     'utf-8'
   );

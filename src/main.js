@@ -422,18 +422,14 @@ function startStory() {
     }, null, 132)
     .to('.trans-19-26 .sc-title26', { autoAlpha: 0, duration: 2 }, 121)
     // Restos flotantes
-    .fromTo('.r-w95', { scale: 0.3, y: 150, filter: 'blur(16px)', autoAlpha: 0 }, { scale: 1, y: 0, filter: 'blur(2.5px)', autoAlpha: 0.7, duration: 4, ease: 'back.out(1.4)' }, 119)
-    .fromTo('.r-gif', { scale: 0.3, y: 150, filter: 'blur(16px)', autoAlpha: 0 }, { scale: 1, y: 0, filter: 'blur(0px)', autoAlpha: 0.9, duration: 4, ease: 'back.out(1.4)' }, 120.5)
+    .fromTo('.r-w95', { scale: 0.3, y: 80, filter: 'blur(10px)', autoAlpha: 0 }, { scale: 1, y: 0, filter: 'blur(0px)', autoAlpha: 0.95, duration: 4, ease: 'back.out(1.4)' }, 119)
+    .fromTo('.r-gif', { scale: 0.3, y: 80, filter: 'blur(10px)', autoAlpha: 0 }, { scale: 1, y: 0, filter: 'blur(0px)', autoAlpha: 0.95, duration: 4, ease: 'back.out(1.4)' }, 120.5)
     .to(['.trans-19-26 .sc-relic1', '.trans-19-26 .sc-relic2'], { autoAlpha: 0, duration: 1.5, stagger: 0.3 }, 123)
     // Lede
-    .fromTo('.s26 .lede26', { y: 120, filter: 'blur(12px)', autoAlpha: 0 }, { y: 0, filter: 'blur(0px)', autoAlpha: 1, duration: 3.5, ease: 'back.out(1.3)' }, 123)
+    .fromTo('.s26 .lede26', { y: 120, filter: 'blur(12px)', autoAlpha: 0 }, { scale: 1, y: 0, filter: 'blur(0px)', autoAlpha: 1, duration: 3.5, ease: 'back.out(1.3)' }, 123)
     .to('.trans-19-26 .sc-lede26', { autoAlpha: 0, duration: 1.5 }, 126.5)
     // Cue
     .fromTo('.s26 .cue26', { x: 80, filter: 'blur(12px)', autoAlpha: 0 }, { x: 0, filter: 'blur(0px)', autoAlpha: 1, duration: 3, ease: 'back.out(1.4)' }, 126.5)
-    // Parallax continuo en restos
-    .fromTo('.r-w95', { y: 60 }, { y: -80, ease: 'none', duration: 22 }, 118)
-    .fromTo('.r-gif', { y: 30 }, { y: -50, ease: 'none', duration: 22 }, 118)
-    // Movimiento leve de cámara (escala 1.04 → 1 de toda la escena 2026)
     .fromTo('.s26', { scale: 1.04 }, { scale: 1.0, duration: 7, ease: 'power2.out' }, 128)
     // Franja: The best of the Web, still under construction
     .fromTo('.best-web', { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 3, ease: 'power2.out' }, 127)
