@@ -1063,7 +1063,7 @@ img { max-width: 100%; }
 .calm .xray26, .calm .glass-lens { display: none; }
 @media (max-width: 720px) { .glass-lens { width: 116px; height: 116px; margin: -58px 0 0 -58px; } .glass-lens span { font-size: 8px; margin-top: 64px; } }
 
-/* ── 10-nov: tomado de los guardados de Adolfo (border-beam, luz que sigue al cursor, thinking orbs) ── */
+/* ── 10-nov: tomado de mis guardados (border-beam, luz que sigue al cursor, thinking orbs) ── */
 @property --beam { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 /* una chispa de luz da la vuelta al borde de cada tarjeta, cada una desfasada */
 .best-card::before {
@@ -1141,6 +1141,6 @@ html:not(.story):not(.calm) body { background: #C0C0C0; }
   .s26 .replay26 { font-size: 13px; padding: 10px 16px; }
 }
 
-/* 2026-11-14: Adolfo no le ve sentido a las reliquias de 1996 en el final (botón gris + GIF + nota).
+/* 2026-11-14: las reliquias de 1996 no aportan de 1996 en el final (botón gris + GIF + nota).
    Se ocultan sin tocar las animaciones; el lede de 2026 ya cuenta lo del GIF que se volvió globo. */
 .s26 .relic, .s26 .relic-note, .trans-19-26 .sc-relic1, .trans-19-26 .sc-relic2 { display: none !important; }

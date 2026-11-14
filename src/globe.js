@@ -143,7 +143,7 @@ export function createGlobe(canvas, { small = false, reduced = false, slot = nul
   const BASE_DIST = 6.2;
   camera.position.set(0, 0, BASE_DIST);
 
-  const map = new TextureLoader().load(`/textures/earth-bluemarble-${small ? '2k' : '4k'}.jpg`, () => render());
+  const map = new TextureLoader().load(`${import.meta.env.BASE_URL}textures/earth-bluemarble-${small ? '2k' : '4k'}.jpg`, () => render());
   map.colorSpace = SRGBColorSpace;
   map.anisotropy = renderer.capabilities.getMaxAnisotropy();
   const earth = new Mesh(new SphereGeometry(1, 128, 128), new MeshPhongMaterial({ map, shininess: 14, specular: new Color('#3a4a5a') }));

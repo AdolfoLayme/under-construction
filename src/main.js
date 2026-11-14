@@ -193,7 +193,7 @@ function startStory() {
   gsap.set(['.s19-content', '.trans-07-19-content'], { y: 0 });
   gsap.set(['.trans-07-19 .yr-watermark', '.trans-19-26 .yr-watermark'], { autoAlpha: 1 });
 
-  const MASK = 'url(/mask/blob.svg)';
+  const MASK = `url(${import.meta.env.BASE_URL}mask/blob.svg)`;
   Object.assign(s26.style, {
     maskImage: MASK,
     webkitMaskImage: MASK,

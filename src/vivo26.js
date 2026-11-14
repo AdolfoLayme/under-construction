@@ -175,7 +175,7 @@ function setupMagnets() {
   });
 }
 
-// ── 10-nov (guardados de Adolfo): luz bajo el cursor en las tarjetas ──
+// ── 10-nov (de mis guardados): luz bajo el cursor en las tarjetas ──
 function setupCardLight() {
   document.querySelectorAll('.best-card').forEach((c, i) => {
     c.style.setProperty('--i', i % 8);
