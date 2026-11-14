@@ -1140,3 +1140,7 @@ html:not(.story):not(.calm) body { background: #C0C0C0; }
   .s26 .cue26 { display: flex; left: 24px; top: 226px; }
   .s26 .replay26 { font-size: 13px; padding: 10px 16px; }
 }
+
+/* 2026-11-14: Adolfo no le ve sentido a las reliquias de 1996 en el final (botón gris + GIF + nota).
+   Se ocultan sin tocar las animaciones; el lede de 2026 ya cuenta lo del GIF que se volvió globo. */
+.s26 .relic, .s26 .relic-note, .trans-19-26 .sc-relic1, .trans-19-26 .sc-relic2 { display: none !important; }
