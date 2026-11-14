@@ -46,7 +46,7 @@ function globeSlot(w, h) {
     return { l: el.offsetLeft, t: el.offsetTop, r: el.offsetLeft + el.offsetWidth, b: el.offsetTop + el.offsetHeight };
   };
   const nav = box('.s26 .nav26'), best = box('#bestWeb');
-  const text = ['.s26 .title26', '.s26 .lede26', '.s26 .cue26', '.s26 .r-w95', '.s26 .r-gif'].map(box).filter(Boolean);
+  const text = ['.s26 .title26', '.s26 .lede26', '.s26 .cue26', '.s26 .r-w95', '.s26 .r-gif', '.s26 .relic-note'].map(box).filter(Boolean);
   const top = (nav ? nav.b : 0) + 12;
   const bottom = (best ? best.t : h) - 12;
   const TAPE = 1.2;   // la cinta sobresale 1.2 radios: no puede tocar texto ni salirse arriba/abajo
@@ -78,7 +78,16 @@ function globe() {
 
 // ── botón de 1996 ──
 const upgrade = $('#upgrade');
-upgrade.addEventListener('click', () => (reduced ? startCalm() : startStory()), { once: true });
+upgrade.addEventListener('click', () => {
+  // el botón ya cumplió: ahora avisa que lo que sigue es scrollear
+  upgrade.textContent = 'Upgrading... keep scrolling';
+  reduced ? startCalm() : startStory();
+}, { once: true });
+// enlace de arriba: lleva al botón (en celular queda bajo el pliegue)
+$('#jump96').addEventListener('click', (e) => {
+  e.preventDefault();
+  if (!root.classList.contains('story')) upgrade.scrollIntoView({ block: 'center' });
+});
 
 // movimiento reducido: las épocas quedan apiladas, sin pin ni animaciones
 function startCalm() {
@@ -139,7 +148,7 @@ function startStory() {
   const introFrom = intro.textContent.replace(/\s+/g, ' ').trim();
   const introTo = intro.dataset.eraText;
 
-  const h96 = new SplitText('.h96', { type: 'chars' });
+  const h96 = new SplitText('.h96', { type: 'words,chars' });
   const title = new SplitText('.title26', { type: 'chars', charsClass: 'ch' });
   const chars26 = title.chars;
   chars26.forEach((c) => c.classList.add('scaffold'));
@@ -176,7 +185,7 @@ function startStory() {
   gsap.set('.tape', { xPercent: -120 });
   gsap.set(['.s19 .nav19', '.s19 h2', '.s19 .copy19 p', '.s19 .btn19', '.s19 .art19', '.s19 .b1', '.s19 .b2', '.s19 .art19 img', '.s19 article', '.s19 .foot19'], { autoAlpha: 0 });
   gsap.set(chars19, { autoAlpha: 0 });
-  gsap.set(['.s26 .eras', '.s26 .btn-src', '.s26 .rewind', '.s26 .r-w95', '.s26 .r-gif', '.s26 .lede26', '.s26 .cue26'], { autoAlpha: 0 });
+  gsap.set(['.s26 .eras', '.s26 .btn-src', '.s26 .r-w95', '.s26 .r-gif', '.s26 .relic-note', '.s26 .lede26', '.s26 .cue26'], { autoAlpha: 0 });
   gsap.set(['.trans-07-19', '.trans-19-26'], { autoAlpha: 0 });
   gsap.set(['.shock26', '.year26'], { autoAlpha: 0 });
   gsap.set('.trans-07-19 .scaffold', { autoAlpha: 0 });
@@ -284,7 +293,7 @@ function startStory() {
     gsap.set('.trans-19-26 .sc-globe26', { left: cx - r * 1.2, top: cy - r * 1.2, width: r * 2.4, height: r * 2.4, right: 'auto', bottom: 'auto', xPercent: 0, x: 0 });
     gsap.set('.shock26', { left: cx - r, top: cy - r, width: r * 2, height: r * 2 });
     // los andamios de las reliquias van donde quedan las reliquias
-    [['.sc-relic1', '.s26 .r-w95'], ['.sc-relic2', '.s26 .r-gif']].forEach(([sc, el]) => {
+    [['.sc-relic1', '.s26 .r-w95'], ['.sc-relic2', '.s26 .r-gif'], ['.sc-lede26', '.s26 .lede26']].forEach(([sc, el]) => {
       const e = $(el);
       if (e && e.offsetWidth) gsap.set(`.trans-19-26 ${sc}`, { left: e.offsetLeft - 6, top: e.offsetTop - 6, width: e.offsetWidth + 12, height: e.offsetHeight + 12, right: 'auto', bottom: 'auto' });
     });
@@ -297,6 +306,8 @@ function startStory() {
   // 1996: la página vuelve al principio, la cinta entra y el texto se explica a sí mismo
   tl.to(s96in, { y: 0, duration: 3, ease: 'power2.inOut' }, 0)
     .to('.tape', { xPercent: 0, duration: 4 }, 0)
+    // barra de estado de 1996: dice que hay que scrollear y se va apenas se empieza
+    .to('.status96', { autoAlpha: 0, duration: 1.5 }, 1)
     .to(proxy, { intro: 1, duration: 6, ease: 'none', onUpdate: () => { intro.textContent = morphText(introFrom, introTo, proxy.intro); } }, 0.5)
   // <FONT> se convierte en CSS letra por letra
     .to(tagFont, { autoAlpha: 1, duration: 1 }, 6)
@@ -489,7 +500,7 @@ function startStory() {
     .fromTo('.s26 .eras', { y: -120, filter: 'blur(12px)', autoAlpha: 0 }, { y: 0, filter: 'blur(0px)', autoAlpha: 1, duration: 3.5, ease: 'back.out(1.4)' }, 109)
     .to('.trans-19-26 .sc-nav26', { autoAlpha: 0, duration: 1.5 }, 112.5)
     // Botones View source y Rewind
-    .fromTo(['.s26 .btn-src', '.s26 .rewind'], { y: -90, x: 50, filter: 'blur(12px)', autoAlpha: 0 }, { y: 0, x: 0, filter: 'blur(0px)', autoAlpha: 1, stagger: 0.3, duration: 3, ease: 'back.out(1.4)' }, 113)
+    .fromTo('.s26 .btn-src', { y: -90, x: 50, filter: 'blur(12px)', autoAlpha: 0 }, { y: 0, x: 0, filter: 'blur(0px)', autoAlpha: 1, stagger: 0.3, duration: 3, ease: 'back.out(1.4)' }, 113)
     // Titular 2026 construcción tipográfica con pequeño salto letra a letra al pasar a sólido
     .to(proxy, { build: 1, duration: 16, ease: 'none', onUpdate: () => {
       const n = chars26.length;
@@ -517,6 +528,7 @@ function startStory() {
     .fromTo('.r-w95', { scale: 0.3, y: 80, filter: 'blur(10px)', autoAlpha: 0 }, { scale: 1, y: 0, filter: 'blur(0px)', autoAlpha: 0.95, duration: 4, ease: 'back.out(1.4)' }, 119)
     .fromTo('.r-gif', { scale: 0.3, y: 80, filter: 'blur(10px)', autoAlpha: 0 }, { scale: 1, y: 0, filter: 'blur(0px)', autoAlpha: 0.95, duration: 4, ease: 'back.out(1.4)' }, 120.5)
     .to(['.trans-19-26 .sc-relic1', '.trans-19-26 .sc-relic2'], { autoAlpha: 0, duration: 1.5, stagger: 0.3 }, 123)
+    .fromTo('.s26 .relic-note', { autoAlpha: 0 }, { autoAlpha: 1, duration: 2 }, 124)
     // Lede
     .fromTo('.s26 .lede26', { y: 120, filter: 'blur(12px)', autoAlpha: 0 }, { scale: 1, y: 0, filter: 'blur(0px)', autoAlpha: 1, duration: 3.5, ease: 'back.out(1.3)' }, 123)
     .to('.trans-19-26 .sc-lede26', { autoAlpha: 0, duration: 1.5 }, 126.5)
@@ -632,6 +644,8 @@ function startStory() {
   remodel(16, 12, s96, P96, 'v2000', '1996 → 2000', [[intro, introTo, INTRO_2000]]);
   remodel(34, 12, s96, P96, 'v2004', '2000 → 2004', [[intro, INTRO_2000, INTRO_2004]]);
   tl.addLabel('show2000', 16).addLabel('stop2000', 30).addLabel('show2004', 34).addLabel('stop2004', 49);
+  // al crearse, las remodelaciones dejaban el texto de 2000 en la página de 1996 hasta el primer scroll
+  intro.textContent = introFrom;
 
   // descansos: al terminar cada época, una ficha con lo que la definía
   const CHIPS = [
@@ -725,7 +739,7 @@ const ERA_CODE = {
   </TR>
 </TABLE>
 <CENTER>
-  <FORM><INPUT TYPE="submit" VALUE="Upgrade this page"></FORM>
+  <FORM><INPUT TYPE="submit" VALUE="Upgrade this page to 2026 >>"></FORM>
   <P>You are visitor number <TT><FONT COLOR="#00FF00">0004817</FONT></TT></P>
 </CENTER>`,
 

@@ -20,6 +20,7 @@
       <h1 class="h96">Welcome to My Home Page!!!</h1>
       <img src="/gif/under-construction.gif" width="120" height="108" alt="Under Construction sign">
       <br><font size="2"><i>This page is under construction. Please come back soon!</i></font>
+      <br><font size="2">(or <a href="#upgrade" id="jump96">upgrade it to 2026 right now</a>)</font>
     </center>
     <hr size="3">
     <p class="intro96" data-era-text="It's 1996. A page is a document: text, links and a few slow GIFs. Pages are built with tables, and every style lives inside the HTML.">Hi! Thanks for stopping by my little corner of the <b>World Wide Web</b>. Here you will find stuff about how web pages are made, some of my favorite links, and my guestbook. I made this page myself with Notepad!</p>
@@ -47,7 +48,11 @@
     <p align="center" class="nav96">[ <a href="#">Home</a> | <a href="#">About Me</a> | <a href="#">Sign my Guestbook</a> | <a href="#">View my Guestbook</a> ]</p>
     <hr size="3">
     <center>
-      <button type="button" class="w95" id="upgrade">Upgrade this page</button>
+      <table border="1" cellpadding="6" cellspacing="0" bgcolor="#FFFF99" class="cta96"><tr><td align="center">
+        <font color="#FF0000"><b class="blink96">NEW!</b></font> <b>See this page 30 years from now!</b>
+        <p><button type="button" class="w95" id="upgrade">Upgrade this page to 2026 &raquo;</button></p>
+        <font size="2">Click the button, then scroll: it rebuilds itself from 1996 to 2026.</font>
+      </td></tr></table>
       <p>You are visitor number <tt class="counter">0004817</tt></p>
       <font size="2">This page is best viewed with Netscape Navigator 3.0 at 800x600.<br>
       <a href="mailto:webmaster@example.com">E-mail me!</a> · Last updated: November 8, 1996</font>
@@ -55,6 +60,7 @@
     </center>
   </div>
   <!-- código en vivo: <FONT> se convierte en CSS letra por letra -->
+  <div class="status96" aria-hidden="true"><span class="blink96">&#9660;</span> Upgrading... scroll down to rebuild this page, year by year.</div>
   <div class="tag tag-font" aria-hidden="true"><b></b><i></i><code><span class="morph"></span></code></div>
 </div>
 
@@ -264,16 +270,16 @@
     </nav>
     <div class="nav26-actions">
       <button type="button" class="btn-src" id="viewSource">View source</button>
-      <button type="button" class="rewind" id="rewind">Rewind to 1996</button>
     </div>
   </header>
   <h2 class="title26" aria-label="Still under construction.">
     <span class="line">Still</span><span class="line">under</span><span class="line">construction.</span>
   </h2>
   <p class="lede26">Thirty years, one page, never finished. <b>The Earth that crawled in as a 111 KB GIF in 1996</b> now spins on your graphics card — and the sign is still up.</p>
-  <span class="cue26">Scroll to rebuild</span>
-  <div class="relic r-w95 w95" aria-hidden="true">Upgrade this page</div>
+  <div class="cue26 end26"><button type="button" class="replay26" id="rewind">&#8634; Replay from 1996</button></div>
+  <div class="relic r-w95 w95" aria-hidden="true">Upgrade this page to 2026 &raquo;</div>
   <img class="relic r-gif" src="/gif/earth.gif" alt="" aria-hidden="true">
+  <p class="relic-note">Kept from 1996: the button you pressed, and the 111 KB GIF that became this globe.</p>
   <div class="tag tag-mesh" aria-hidden="true"><code><span class="morph">&lt;img class="hero-img"&gt;</span></code><i></i><b></b></div>
   <div class="tag tag-vt" aria-hidden="true"><code>@view-transition { navigation: auto; }</code><i></i><b></b></div>
 

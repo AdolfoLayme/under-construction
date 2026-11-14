@@ -1101,3 +1101,42 @@ img { max-width: 100%; }
 .ink26 path { fill: none; stroke-linejoin: round; }
 .ink26-a { stroke: #17130B; stroke-width: 26px; opacity: .9; }
 .ink26-b { stroke: #5C4534; stroke-width: 9px; opacity: .55; }
+
+/* ═════════ 14-nov: botón de inicio más claro y cierre de 2026 con una acción principal ═════════ */
+/* 1996: antes de empezar, el gris llega hasta abajo (quedaba una franja blanca en pantallas altas) */
+html:not(.story):not(.calm) body { background: #C0C0C0; }
+.cta96 { margin: 6px auto 4px; max-width: 100%; }
+.cta96 td { color: #000; font: 16px/1.2 "Times New Roman", Tinos, serif; }
+.cta96 p { margin: 8px 0; }
+.cta96 .w95 { font-size: 14px; font-weight: 700; padding: 7px 18px; }
+.blink96 { animation: caret 1s steps(1) infinite; }
+.s96:not(.v2000):not(.v2004) .real-page-badge a { border-radius: 0; }
+.status96 { display: none; }
+.story .status96 { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 59; background: #C0C0C0; color: #000; border-top: 2px solid #FFF; box-shadow: 0 -1px #808080; padding: 4px 8px; font: 12px Arimo, Arial, sans-serif; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .blink96 { animation: none; } }
+
+/* 2026: cierre. Una acción principal (volver a 1996) y las reliquias con su explicación */
+.s26 .cue26::before { content: none; }
+.s26 .replay26 { font: 700 15px/1 "Bricolage Grotesque Variable", sans-serif; color: var(--sun); background: var(--ink); border: 0; padding: 14px 22px; border-radius: 999px; cursor: pointer; white-space: nowrap; transition: transform .2s, background .2s; }
+.s26 .replay26:hover { background: #000; transform: translateY(-2px); }
+.s26 .relic-note { position: absolute; z-index: 10; margin: 0; left: clamp(28px, 4vw, 56px); width: min(390px, 42vw); font: 500 11.5px/1.5 "JetBrains Mono", monospace; color: var(--ink-2); pointer-events: none; }
+@media (min-width: 901px) {
+  .s26 .r-w95 { top: calc(clamp(375px, 51vh, 550px) + 72px); }
+  .s26 .r-gif { left: calc(clamp(28px, 4vw, 56px) + 218px); top: calc(clamp(375px, 51vh, 550px) + 60px); }
+  .s26 .relic-note { top: calc(clamp(375px, 51vh, 550px) + 122px); }
+}
+@media (max-width: 900px) and (min-width: 721px) {
+  .s26 .r-w95 { top: 382px; }
+  .s26 .r-gif { left: 240px; top: 372px; }
+  .s26 .relic-note { left: 28px; top: 430px; width: min(340px, 45vw); }
+  /* en tablet el riel de épocas empujaba "View source" fuera de la pantalla */
+  .s26 .eras button { padding: 8px 8px; font-size: 13px; }
+  .s26 .mark { white-space: nowrap; font-size: 15px; }
+  .s26 .btn-src { white-space: nowrap; padding: 9px 12px; font-size: 13px; }
+}
+@media (max-width: 720px) {
+  /* en celular el GIF queda junto a la frase que lo explica; el botón viejo y la nota no entran */
+  .s26 .r-w95, .s26 .relic-note, .trans-19-26 .sc-relic1 { display: none; }
+  .s26 .cue26 { display: flex; left: 24px; top: 226px; }
+  .s26 .replay26 { font-size: 13px; padding: 10px 16px; }
+}
