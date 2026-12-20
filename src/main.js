@@ -65,6 +65,15 @@ function globeSlot(w, h) {
   return bestC;
 }
 
+// en celular el titular, el texto y el botón de 2026 van en columna: cada uno empieza donde termina el anterior
+function layout26() {
+  const title = $('.s26 .title26'), lede = $('.s26 .lede26'), cue = $('.s26 .cue26');
+  if (window.innerWidth > 720) { lede.style.top = ''; cue.style.top = ''; return; }
+  if (!title.offsetHeight) return;
+  lede.style.top = `${title.offsetTop + title.offsetHeight + 12}px`;
+  cue.style.top = `${lede.offsetTop + lede.offsetHeight + 14}px`;
+}
+
 function globe() {
   globePromise ??= import('./globe.js').then(({ createGlobe }) => {
     const g = createGlobe($('#globe'), { small, reduced, slot: globeSlot });
@@ -92,6 +101,7 @@ $('#jump96').addEventListener('click', (e) => {
 // movimiento reducido: las épocas quedan apiladas, sin pin ni animaciones
 function startCalm() {
   root.classList.add('calm');
+  layout26();
   globe().then((g) => g.renderOnce());
   $('#s07').scrollIntoView();
   $('#rewind').addEventListener('click', () => window.scrollTo(0, 0));
@@ -287,6 +297,28 @@ function startStory() {
   };
   updateMask();
 
+  // en celular las tarjetas de 2019 van una debajo de otra: el contenido sube lo justo para mostrar cada una
+  const cards19 = $('.s19 .cards19');
+  const cardEls = $$('.s19 article');
+  const cardShift = (i) => {
+    if (window.innerWidth > 720) return -260;
+    const card = cardEls[i];
+    const top = cards19.offsetTop + card.offsetTop;
+    const bottom = top + card.offsetHeight;
+    return Math.min(0, Math.max(window.innerHeight - 24 - bottom, 72 - top));
+  };
+  // los andamios de las tarjetas miden lo mismo que las tarjetas reales
+  const syncCardScaffolds = () => {
+    $$('.trans-07-19 .cards19-scaffold .scaffold').forEach((sc, i) => {
+      if (cardEls[i]) sc.style.height = `${cardEls[i].offsetHeight}px`;
+    });
+  };
+  syncCardScaffolds();
+
+  // el código de la grilla queda dentro del contenido que se desplaza; en celular ese contenido
+  // es más alto que la pantalla y la etiqueta quedaba abajo, fuera de vista
+  if (small) s19.appendChild(tagGrid);
+
   // el andamio punteado del globo se arma justo donde va a aparecer la Tierra
   const placeGlobeScaffold = () => {
     const { cx, cy, r } = globeSlot(window.innerWidth, window.innerHeight);
@@ -298,8 +330,9 @@ function startStory() {
       if (e && e.offsetWidth) gsap.set(`.trans-19-26 ${sc}`, { left: e.offsetLeft - 6, top: e.offsetTop - 6, width: e.offsetWidth + 12, height: e.offsetHeight + 12, right: 'auto', bottom: 'auto' });
     });
   };
+  layout26();
   placeGlobeScaffold();
-  document.fonts?.ready.then(placeGlobeScaffold);
+  document.fonts?.ready.then(() => { layout26(); syncCardScaffolds(); placeGlobeScaffold(); });
 
   const tl = gsap.timeline({ defaults: { ease: 'power2.out', duration: 4 } });
 
@@ -397,23 +430,23 @@ function startStory() {
     .to('.trans-07-19 .sc-art19', { autoAlpha: 0, duration: 0.8 }, 75.5)
 
     // 4. Desplazamiento scrubbeado y colocación de tarjetas 3D
-    .to(['.s19-content', '.trans-07-19-content'], { y: () => (window.innerWidth <= 720 ? -260 : -260), duration: 3, ease: 'power2.inOut' }, 74.5)
+    .to(['.s19-content', '.trans-07-19-content'], { y: () => cardShift(0), duration: 3, ease: 'power2.inOut' }, 74.5)
     // tarjeta 1
     .fromTo('.s19 article:nth-child(1)', { x: -140, y: 160, rotationX: 25, rotationY: -18, rotationZ: -7, scale: 0.82, autoAlpha: 0 }, { x: -25, y: 15, rotationX: 7, rotationY: -5, rotationZ: -5, scale: 1.0, autoAlpha: 1, duration: 2.5, ease: 'back.out(1.4)' }, 75)
     .to('.trans-07-19 .sc-card1', { autoAlpha: 0, duration: 0.8 }, 77.5)
 
     // tarjeta 2
-    .to(['.s19-content', '.trans-07-19-content'], { y: () => (window.innerWidth <= 720 ? -520 : -260), duration: 3, ease: 'power2.inOut' }, 77.5)
+    .to(['.s19-content', '.trans-07-19-content'], { y: () => cardShift(1), duration: 3, ease: 'power2.inOut' }, 77.5)
     .fromTo('.s19 article:nth-child(2)', { x: 130, y: -150, rotationX: -20, rotationY: 18, rotationZ: 6, scale: 0.82, autoAlpha: 0 }, { x: 18, y: -12, rotationX: -5, rotationY: 5, rotationZ: 4, scale: 1.0, autoAlpha: 1, duration: 2.5, ease: 'back.out(1.4)' }, 78)
     .to('.trans-07-19 .sc-card2', { autoAlpha: 0, duration: 0.8 }, 80.5)
 
     // tarjeta 3
-    .to(['.s19-content', '.trans-07-19-content'], { y: () => (window.innerWidth <= 720 ? -780 : -260), duration: 3, ease: 'power2.inOut' }, 80.5)
+    .to(['.s19-content', '.trans-07-19-content'], { y: () => cardShift(2), duration: 3, ease: 'power2.inOut' }, 80.5)
     .fromTo('.s19 article:nth-child(3)', { x: -110, y: 150, rotationX: 18, rotationY: -14, rotationZ: -5, scale: 0.82, autoAlpha: 0 }, { x: -12, y: 12, rotationX: 4, rotationY: -3, rotationZ: -3, scale: 1.0, autoAlpha: 1, duration: 2.5, ease: 'back.out(1.4)' }, 81)
     .to('.trans-07-19 .sc-card3', { autoAlpha: 0, duration: 0.8 }, 83.5)
 
     // 5. Código en vivo (.tag-grid) y alineación de tarjetas con golpe a la grilla
-    .to(['.s19-content', '.trans-07-19-content'], { y: () => (window.innerWidth <= 720 ? -780 : -260), duration: 1, ease: 'power2.out' }, 83.5)
+    .to(['.s19-content', '.trans-07-19-content'], { y: () => cardShift(2), duration: 1, ease: 'power2.out' }, 83.5)
     .to(tagGrid, { autoAlpha: 1, duration: 1 }, 83.5)
     .to(proxy, { grid: 1, duration: 4.5, ease: 'none', onUpdate: () => {
       morphGrid.textContent = morphText(GRID_FROM, GRID_TO, proxy.grid);
@@ -518,7 +551,7 @@ function startStory() {
     .fromTo('.best-card', { autoAlpha: 0, y: 40, scale: 0.9 }, { autoAlpha: 1, y: 0, scale: 1, stagger: 0.12, duration: 3, ease: 'back.out(1.4)' }, 128)
     // Cierre
     .to('.trans-19-26', { autoAlpha: 0, duration: 1.5 }, 127)
-    .to(tagMesh, { autoAlpha: 0, duration: 1.5 }, 128)
+    .to(tagMesh, { autoAlpha: 0, duration: 1.5 }, 125.5)
     .to('.tag-vt', { autoAlpha: 1, duration: 1.5 }, 130)
     .to('.tag-vt', { autoAlpha: 0, duration: 1.5 }, 135)
     .to({}, { duration: 9 }, 134);
@@ -723,7 +756,7 @@ function startStory() {
   $$('.eras button').forEach((b) => b.addEventListener('click', () => go(stops[b.dataset.era])));
   $('#rewind').addEventListener('click', () => go(0));
   setupSourceDrawer();
-  window.addEventListener('resize', () => { ScrollTrigger.refresh(); updateMask(); placeGlobeScaffold(); });
+  window.addEventListener('resize', () => { layout26(); syncCardScaffolds(); ScrollTrigger.refresh(); updateMask(); placeGlobeScaffold(); });
 }
 
 // ── Source Drawer con código auténtico de cada época ──
