@@ -102,6 +102,8 @@ function setupLens(s26) {
     if (!c) return;
     const r = s26.getBoundingClientRect();
     gsap.set(lens, { left: c.cx - r.left - c.r * 0.62, top: c.cy - r.top + c.r * 0.62, x: 0, y: 0 });
+    // sin globo (WebGL apagado) la lente no tiene dónde ir y no se muestra
+    lens.classList.add('placed');
   };
   addEventListener('globe-ready', place);
   place();

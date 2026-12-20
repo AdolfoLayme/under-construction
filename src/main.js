@@ -65,6 +65,15 @@ function globeSlot(w, h) {
   return bestC;
 }
 
+// en celular el titular, el texto y el botón de 2026 van en columna: cada uno empieza donde termina el anterior
+function layout26() {
+  const title = $('.s26 .title26'), lede = $('.s26 .lede26'), cue = $('.s26 .cue26');
+  if (window.innerWidth > 720) { lede.style.top = ''; cue.style.top = ''; return; }
+  if (!title.offsetHeight) return;
+  lede.style.top = `${title.offsetTop + title.offsetHeight + 12}px`;
+  cue.style.top = `${lede.offsetTop + lede.offsetHeight + 14}px`;
+}
+
 function globe() {
   globePromise ??= import('./globe.js').then(({ createGlobe }) => {
     const g = createGlobe($('#globe'), { small, reduced, slot: globeSlot });
@@ -92,6 +101,7 @@ $('#jump96').addEventListener('click', (e) => {
 // movimiento reducido: las épocas quedan apiladas, sin pin ni animaciones
 function startCalm() {
   root.classList.add('calm');
+  layout26();
   globe().then((g) => g.renderOnce());
   $('#s07').scrollIntoView();
   $('#rewind').addEventListener('click', () => window.scrollTo(0, 0));
@@ -202,7 +212,7 @@ function startStory() {
   });
 
   const proxy = {
-    intro: 0, font: 0, phone: 0,
+    intro: 0, font: 0,
     h19: 0, p19: 0, grid: 0,
     h26: 0, mesh: 0,
     mask: 0, build: 0,
@@ -287,6 +297,28 @@ function startStory() {
   };
   updateMask();
 
+  // en celular las tarjetas de 2019 van una debajo de otra: el contenido sube lo justo para mostrar cada una
+  const cards19 = $('.s19 .cards19');
+  const cardEls = $$('.s19 article');
+  const cardShift = (i) => {
+    if (window.innerWidth > 720) return -260;
+    const card = cardEls[i];
+    const top = cards19.offsetTop + card.offsetTop;
+    const bottom = top + card.offsetHeight;
+    return Math.min(0, Math.max(window.innerHeight - 24 - bottom, 72 - top));
+  };
+  // los andamios de las tarjetas miden lo mismo que las tarjetas reales
+  const syncCardScaffolds = () => {
+    $$('.trans-07-19 .cards19-scaffold .scaffold').forEach((sc, i) => {
+      if (cardEls[i]) sc.style.height = `${cardEls[i].offsetHeight}px`;
+    });
+  };
+  syncCardScaffolds();
+
+  // el código de la grilla queda dentro del contenido que se desplaza; en celular ese contenido
+  // es más alto que la pantalla y la etiqueta quedaba abajo, fuera de vista
+  if (small) s19.appendChild(tagGrid);
+
   // el andamio punteado del globo se arma justo donde va a aparecer la Tierra
   const placeGlobeScaffold = () => {
     const { cx, cy, r } = globeSlot(window.innerWidth, window.innerHeight);
@@ -298,8 +330,9 @@ function startStory() {
       if (e && e.offsetWidth) gsap.set(`.trans-19-26 ${sc}`, { left: e.offsetLeft - 6, top: e.offsetTop - 6, width: e.offsetWidth + 12, height: e.offsetHeight + 12, right: 'auto', bottom: 'auto' });
     });
   };
+  layout26();
   placeGlobeScaffold();
-  document.fonts?.ready.then(placeGlobeScaffold);
+  document.fonts?.ready.then(() => { layout26(); syncCardScaffolds(); placeGlobeScaffold(); });
 
   const tl = gsap.timeline({ defaults: { ease: 'power2.out', duration: 4 } });
 
@@ -340,28 +373,6 @@ function startStory() {
     .to('.trans-phone', { autoAlpha: 1, duration: 2 }, 34.5)
     .fromTo('.phone-case', { y: 60, scale: 0.82 }, { y: 0, scale: 1, duration: 3, ease: 'back.out(1.4)' }, 34.5)
     .to('.tag-media', { autoAlpha: 1, duration: 1.5 }, 36)
-    .to(proxy, { phone: 1, duration: 10, ease: 'none', onUpdate: () => {
-      const p = proxy.phone;
-      const wrap = $('.mini-wrap');
-      const badge = $('.yr-iph');
-      const text = $('.callout-text');
-      if (wrap) {
-        wrap.classList.toggle('reflowed', p >= 0.35);
-        wrap.classList.toggle('flat-mode', p >= 0.7);
-      }
-      if (badge && text) {
-        if (p < 0.35) {
-          badge.textContent = '2007';
-          text.innerHTML = '<b>The iPhone</b> puts the desktop Web in your pocket. But pages are tiny 960px brochures.';
-        } else if (p < 0.7) {
-          badge.textContent = '2010';
-          text.innerHTML = '<b>Ethan Marcotte</b> names <i>Responsive Web Design</i>. One layout adapts to any screen.';
-        } else {
-          badge.textContent = '2013–2014';
-          text.innerHTML = '<b>iOS 7 & Material Design</b> kill the gloss. Flat colors, bold type, soft shadows.';
-        }
-      }
-    } }, 35)
     .to('.tag-media', { autoAlpha: 0, duration: 1.5 }, 44)
     .to('.trans-phone', { autoAlpha: 0, scale: 1.15, duration: 3, ease: 'power2.in' }, 45)
 
@@ -419,23 +430,23 @@ function startStory() {
     .to('.trans-07-19 .sc-art19', { autoAlpha: 0, duration: 0.8 }, 75.5)
 
     // 4. Desplazamiento scrubbeado y colocación de tarjetas 3D
-    .to(['.s19-content', '.trans-07-19-content'], { y: () => (window.innerWidth <= 720 ? -260 : -260), duration: 3, ease: 'power2.inOut' }, 74.5)
+    .to(['.s19-content', '.trans-07-19-content'], { y: () => cardShift(0), duration: 3, ease: 'power2.inOut' }, 74.5)
     // tarjeta 1
     .fromTo('.s19 article:nth-child(1)', { x: -140, y: 160, rotationX: 25, rotationY: -18, rotationZ: -7, scale: 0.82, autoAlpha: 0 }, { x: -25, y: 15, rotationX: 7, rotationY: -5, rotationZ: -5, scale: 1.0, autoAlpha: 1, duration: 2.5, ease: 'back.out(1.4)' }, 75)
     .to('.trans-07-19 .sc-card1', { autoAlpha: 0, duration: 0.8 }, 77.5)
 
     // tarjeta 2
-    .to(['.s19-content', '.trans-07-19-content'], { y: () => (window.innerWidth <= 720 ? -520 : -260), duration: 3, ease: 'power2.inOut' }, 77.5)
+    .to(['.s19-content', '.trans-07-19-content'], { y: () => cardShift(1), duration: 3, ease: 'power2.inOut' }, 77.5)
     .fromTo('.s19 article:nth-child(2)', { x: 130, y: -150, rotationX: -20, rotationY: 18, rotationZ: 6, scale: 0.82, autoAlpha: 0 }, { x: 18, y: -12, rotationX: -5, rotationY: 5, rotationZ: 4, scale: 1.0, autoAlpha: 1, duration: 2.5, ease: 'back.out(1.4)' }, 78)
     .to('.trans-07-19 .sc-card2', { autoAlpha: 0, duration: 0.8 }, 80.5)
 
     // tarjeta 3
-    .to(['.s19-content', '.trans-07-19-content'], { y: () => (window.innerWidth <= 720 ? -780 : -260), duration: 3, ease: 'power2.inOut' }, 80.5)
+    .to(['.s19-content', '.trans-07-19-content'], { y: () => cardShift(2), duration: 3, ease: 'power2.inOut' }, 80.5)
     .fromTo('.s19 article:nth-child(3)', { x: -110, y: 150, rotationX: 18, rotationY: -14, rotationZ: -5, scale: 0.82, autoAlpha: 0 }, { x: -12, y: 12, rotationX: 4, rotationY: -3, rotationZ: -3, scale: 1.0, autoAlpha: 1, duration: 2.5, ease: 'back.out(1.4)' }, 81)
     .to('.trans-07-19 .sc-card3', { autoAlpha: 0, duration: 0.8 }, 83.5)
 
     // 5. Código en vivo (.tag-grid) y alineación de tarjetas con golpe a la grilla
-    .to(['.s19-content', '.trans-07-19-content'], { y: () => (window.innerWidth <= 720 ? -780 : -260), duration: 1, ease: 'power2.out' }, 83.5)
+    .to(['.s19-content', '.trans-07-19-content'], { y: () => cardShift(2), duration: 1, ease: 'power2.out' }, 83.5)
     .to(tagGrid, { autoAlpha: 1, duration: 1 }, 83.5)
     .to(proxy, { grid: 1, duration: 4.5, ease: 'none', onUpdate: () => {
       morphGrid.textContent = morphText(GRID_FROM, GRID_TO, proxy.grid);
@@ -540,10 +551,10 @@ function startStory() {
     .fromTo('.best-card', { autoAlpha: 0, y: 40, scale: 0.9 }, { autoAlpha: 1, y: 0, scale: 1, stagger: 0.12, duration: 3, ease: 'back.out(1.4)' }, 128)
     // Cierre
     .to('.trans-19-26', { autoAlpha: 0, duration: 1.5 }, 127)
-    .to(tagMesh, { autoAlpha: 0, duration: 1.5 }, 128)
+    .to(tagMesh, { autoAlpha: 0, duration: 1.5 }, 125.5)
     .to('.tag-vt', { autoAlpha: 1, duration: 1.5 }, 130)
     .to('.tag-vt', { autoAlpha: 0, duration: 1.5 }, 135)
-    .to({}, { duration: 6 }, 134);
+    .to({}, { duration: 9 }, 134);
 
   // ════ 09-nov: eras nuevas (2000, 2004, 2013, 2022) como REMODELACIONES de la misma página ════
   // La página de 1996 se rehace como 2000 y 2004; la de 2007 como 2013; la de 2019 como 2022.
@@ -552,6 +563,9 @@ function startStory() {
   [['show2007', 21.3], ['stop2007', 32.7], ['show2019', 56.8], ['fix19a', 90.9], ['stop2019', 95], ['fix19b', 98.9],
     ['globeOn', 99.5], ['show2026', 100.8], ['stop2026', tl.duration()]].forEach(([n, t]) => tl.addLabel(n, t));
   tl.addLabel('stop1996', 6.5);
+  // puntos donde se agregan descansos al final (se corren solos con cada inserción)
+  [['phoneIn', 34], ['phone2010', 38.5], ['phone2013', 42], ['phoneOut', 44], ['cards19', 74.5], ['build2026', 116]]
+    .forEach(([n, t]) => tl.addLabel(n, t));
   // para las pruebas viejas: convierte una fracción del recorrido original (sin eras nuevas) a la de ahora
   const D0 = tl.duration();
   window.__mapOld = (p) => {
@@ -668,7 +682,32 @@ function startStory() {
       .to(chip, { autoAlpha: 0, y: -20, duration: 1.2, ease: 'power2.in' }, t + hold);
   });
   gsap.set('.era-chip', { autoAlpha: 0 });
-  // ritmo del scroll: unos 15vh por unidad de tiempo (antes ~11). Más largo y más lento.
+
+  // descansos: pausas donde antes una escena pasaba sin dar tiempo a leerla
+  // (de atrás hacia adelante, así cada pausa no corre los puntos anteriores)
+  [['build2026', 3], ['cards19', 3], ['phoneOut', 2], ['phone2013', 3], ['phone2010', 3], ['phoneIn', 4]]
+    .forEach(([lbl, units]) => tl.shiftChildren(units, true, tl.labels[lbl]));
+
+  // teléfono de 2007 → 2010 → 2013: cada etapa dura lo que hay entre sus marcas
+  const PHONE = [
+    ['2007', '<b>The iPhone</b> puts the desktop Web in your pocket. But pages are tiny 960px brochures.'],
+    ['2010', '<b>Ethan Marcotte</b> names <i>Responsive Web Design</i>. One layout adapts to any screen.'],
+    ['2013–2014', '<b>iOS 7 & Material Design</b> kill the gloss. Flat colors, bold type, soft shadows.'],
+  ];
+  const miniWrap = $('.mini-wrap'), yrIph = $('.yr-iph'), calloutText = $('.callout-text');
+  let phoneStage = 0;
+  tl.eventCallback('onUpdate', () => {
+    const t = tl.time();
+    const stage = t < tl.labels.phone2010 ? 0 : t < tl.labels.phone2013 ? 1 : 2;
+    if (stage === phoneStage) return;
+    phoneStage = stage;
+    miniWrap.classList.toggle('reflowed', stage >= 1);
+    miniWrap.classList.toggle('flat-mode', stage >= 2);
+    yrIph.textContent = PHONE[stage][0];
+    calloutText.innerHTML = PHONE[stage][1];
+  });
+
+  // ritmo del scroll: 30vh por unidad de tiempo
   $('.story .track').style.height = `${Math.round(tl.duration() * 30)}vh`;
   const at = (lbl) => tl.labels[lbl] / tl.duration();
   const SHOW = ['1996', '2000', '2004', '2007', '2013', '2019', '2022', '2026'];
@@ -717,7 +756,7 @@ function startStory() {
   $$('.eras button').forEach((b) => b.addEventListener('click', () => go(stops[b.dataset.era])));
   $('#rewind').addEventListener('click', () => go(0));
   setupSourceDrawer();
-  window.addEventListener('resize', () => { ScrollTrigger.refresh(); updateMask(); placeGlobeScaffold(); });
+  window.addEventListener('resize', () => { layout26(); syncCardScaffolds(); ScrollTrigger.refresh(); updateMask(); placeGlobeScaffold(); });
 }
 
 // ── Source Drawer con código auténtico de cada época ──
