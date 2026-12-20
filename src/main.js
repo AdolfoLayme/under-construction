@@ -202,7 +202,7 @@ function startStory() {
   });
 
   const proxy = {
-    intro: 0, font: 0, phone: 0,
+    intro: 0, font: 0,
     h19: 0, p19: 0, grid: 0,
     h26: 0, mesh: 0,
     mask: 0, build: 0,
@@ -340,28 +340,6 @@ function startStory() {
     .to('.trans-phone', { autoAlpha: 1, duration: 2 }, 34.5)
     .fromTo('.phone-case', { y: 60, scale: 0.82 }, { y: 0, scale: 1, duration: 3, ease: 'back.out(1.4)' }, 34.5)
     .to('.tag-media', { autoAlpha: 1, duration: 1.5 }, 36)
-    .to(proxy, { phone: 1, duration: 10, ease: 'none', onUpdate: () => {
-      const p = proxy.phone;
-      const wrap = $('.mini-wrap');
-      const badge = $('.yr-iph');
-      const text = $('.callout-text');
-      if (wrap) {
-        wrap.classList.toggle('reflowed', p >= 0.35);
-        wrap.classList.toggle('flat-mode', p >= 0.7);
-      }
-      if (badge && text) {
-        if (p < 0.35) {
-          badge.textContent = '2007';
-          text.innerHTML = '<b>The iPhone</b> puts the desktop Web in your pocket. But pages are tiny 960px brochures.';
-        } else if (p < 0.7) {
-          badge.textContent = '2010';
-          text.innerHTML = '<b>Ethan Marcotte</b> names <i>Responsive Web Design</i>. One layout adapts to any screen.';
-        } else {
-          badge.textContent = '2013–2014';
-          text.innerHTML = '<b>iOS 7 & Material Design</b> kill the gloss. Flat colors, bold type, soft shadows.';
-        }
-      }
-    } }, 35)
     .to('.tag-media', { autoAlpha: 0, duration: 1.5 }, 44)
     .to('.trans-phone', { autoAlpha: 0, scale: 1.15, duration: 3, ease: 'power2.in' }, 45)
 
@@ -543,7 +521,7 @@ function startStory() {
     .to(tagMesh, { autoAlpha: 0, duration: 1.5 }, 128)
     .to('.tag-vt', { autoAlpha: 1, duration: 1.5 }, 130)
     .to('.tag-vt', { autoAlpha: 0, duration: 1.5 }, 135)
-    .to({}, { duration: 6 }, 134);
+    .to({}, { duration: 9 }, 134);
 
   // ════ 09-nov: eras nuevas (2000, 2004, 2013, 2022) como REMODELACIONES de la misma página ════
   // La página de 1996 se rehace como 2000 y 2004; la de 2007 como 2013; la de 2019 como 2022.
@@ -552,6 +530,9 @@ function startStory() {
   [['show2007', 21.3], ['stop2007', 32.7], ['show2019', 56.8], ['fix19a', 90.9], ['stop2019', 95], ['fix19b', 98.9],
     ['globeOn', 99.5], ['show2026', 100.8], ['stop2026', tl.duration()]].forEach(([n, t]) => tl.addLabel(n, t));
   tl.addLabel('stop1996', 6.5);
+  // puntos donde se agregan descansos al final (se corren solos con cada inserción)
+  [['phoneIn', 34], ['phone2010', 38.5], ['phone2013', 42], ['phoneOut', 44], ['cards19', 74.5], ['build2026', 116]]
+    .forEach(([n, t]) => tl.addLabel(n, t));
   // para las pruebas viejas: convierte una fracción del recorrido original (sin eras nuevas) a la de ahora
   const D0 = tl.duration();
   window.__mapOld = (p) => {
@@ -668,7 +649,32 @@ function startStory() {
       .to(chip, { autoAlpha: 0, y: -20, duration: 1.2, ease: 'power2.in' }, t + hold);
   });
   gsap.set('.era-chip', { autoAlpha: 0 });
-  // ritmo del scroll: unos 15vh por unidad de tiempo (antes ~11). Más largo y más lento.
+
+  // descansos: pausas donde antes una escena pasaba sin dar tiempo a leerla
+  // (de atrás hacia adelante, así cada pausa no corre los puntos anteriores)
+  [['build2026', 3], ['cards19', 3], ['phoneOut', 2], ['phone2013', 3], ['phone2010', 3], ['phoneIn', 4]]
+    .forEach(([lbl, units]) => tl.shiftChildren(units, true, tl.labels[lbl]));
+
+  // teléfono de 2007 → 2010 → 2013: cada etapa dura lo que hay entre sus marcas
+  const PHONE = [
+    ['2007', '<b>The iPhone</b> puts the desktop Web in your pocket. But pages are tiny 960px brochures.'],
+    ['2010', '<b>Ethan Marcotte</b> names <i>Responsive Web Design</i>. One layout adapts to any screen.'],
+    ['2013–2014', '<b>iOS 7 & Material Design</b> kill the gloss. Flat colors, bold type, soft shadows.'],
+  ];
+  const miniWrap = $('.mini-wrap'), yrIph = $('.yr-iph'), calloutText = $('.callout-text');
+  let phoneStage = 0;
+  tl.eventCallback('onUpdate', () => {
+    const t = tl.time();
+    const stage = t < tl.labels.phone2010 ? 0 : t < tl.labels.phone2013 ? 1 : 2;
+    if (stage === phoneStage) return;
+    phoneStage = stage;
+    miniWrap.classList.toggle('reflowed', stage >= 1);
+    miniWrap.classList.toggle('flat-mode', stage >= 2);
+    yrIph.textContent = PHONE[stage][0];
+    calloutText.innerHTML = PHONE[stage][1];
+  });
+
+  // ritmo del scroll: 30vh por unidad de tiempo
   $('.story .track').style.height = `${Math.round(tl.duration() * 30)}vh`;
   const at = (lbl) => tl.labels[lbl] / tl.duration();
   const SHOW = ['1996', '2000', '2004', '2007', '2013', '2019', '2022', '2026'];
